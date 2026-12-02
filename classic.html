@@ -3035,7 +3035,7 @@ function suggest(raw){const box=$("sugg");if(!box||!SUGGEST_ON)return;if(documen
     const c=g.cjk.find(m=>!/^~/.test(m));if(c&&!seen.has(c)){seen.add(c);out.push(c);}});});
   if(v.length>=1&&!lat){seen.add(v);out.unshift(v);}
   for(const o of sw.concat(inc)){if(out.length>=6)break;const k=o.t.toLowerCase();if(seen.has(k))continue;let n=0;try{n=searchAll(o.t).length}catch(e){}if(!n)continue;seen.add(k);out.push(o.t);}
-  const terms=out.slice(0,6),prods=P.filter(p=>!p.off).slice(0,5);
+  const _P=P.filter(p=>!p.off),terms=out.slice(0,6),prods=_P.filter(p=>!isOOS(p)).concat(_P.filter(isOOS)).slice(0,5);
   if(!terms.length&&!prods.length){box.hidden=true;return;}
   let h=terms.map(t=>`<button type="button" class="st" data-sq="${t.replace(/"/g,"&quot;")}">${SVGQ}<b>${t}</b></button>`).join("");
   if(prods.length)h+=`<div class="sh">${B("商品","Products")}</div>`+prods.map(p=>{const i=PRODUCTS.indexOf(p),o=isOOS(p);
@@ -4041,6 +4041,8 @@ function render(){
     :zone==="arr"?PRODUCTS.filter(isArr)
     :PRODUCTS.filter(p=>inZone(p,zone)&&(cat==="all"||inCat(p,cat)))).slice().sort((a,b)=>q?0:((zone==="sale"?byBest(a,b):0)||(zone==="arr"?((isNew(b)?1:0)-(isNew(a)?1:0)):0))); /* 新到货区：新品排前，回货排后 */ /* 售罄排到最后（搜索时由 searchAll 排：同类有货→同类售罄→其他） */
   if(!q&&cat!=="all"&&subList(cat))list=arrangeSub(list,cat);else list=slotArrange(list);
+  /* 店主 02/12：有货的排前面，售罄的一律放最后（顺序不变，只把售罄挪到后面） */
+  list=list.filter(p=>!isOOS(p)).concat(list.filter(isOOS));
   const fullList=list,oosN=fullList.filter(isOOS).length;if(inStockOnly)list=list.filter(p=>!isOOS(p));
   const z=liveZones.find(x=>x.id===zone);
   const tog=`<label class="stockonly"><input type="checkbox" data-stockonly${inStockOnly?" checked":""}><span class="sw" aria-hidden="true"></span>${B("只看有货","In stock only")}</label>`;
@@ -4050,7 +4052,7 @@ function render(){
   $("grid").classList.toggle("grouped",grouped);
   if(grouped){
     const AGR=g=>g.items.some(p=>!p.arrHide)?0:g.c.id==="inst5"?1:g.c.id==="seacracker"?9:5;
-    const groups=agroup?CATS.filter(c=>c.id!=="all").map(c=>({c,items:list.filter(p=>p.c===c.id)})).filter(g=>g.items.length).sort((x,y)=>AGR(x)-AGR(y)):CATS.filter(c=>c.id!=="all"&&c.z===zone).map(c=>({c,items:arrangeSub(list.filter(p=>inCat(p,c.id)),c.id)})).filter(g=>g.items.length);
+    const groups=agroup?CATS.filter(c=>c.id!=="all").map(c=>({c,items:list.filter(p=>p.c===c.id)})).filter(g=>g.items.length).sort((x,y)=>AGR(x)-AGR(y)):CATS.filter(c=>c.id!=="all"&&c.z===zone).map(c=>({c,items:(x=>x.filter(p=>!isOOS(p)).concat(x.filter(isOOS)))(arrangeSub(list.filter(p=>inCat(p,c.id)),c.id))})).filter(g=>g.items.length);
     const foldable=groups.filter(g=>g.items.length>foldN(g)),allOpen=foldable.length&&foldable.every(g=>openGroups.has(g.c.id));
     const allBtn=foldable.length>1?`<div class="allfold"><button type="button" class="more allbtn" data-foldall="${allOpen?0:1}">${allOpen?B("全部收起","Collapse all")+" ⌃":B(`全部展开（${groups.reduce((n,g)=>n+g.items.length,0)} 样）`,`Show everything (${groups.reduce((n,g)=>n+g.items.length,0)})`)+" ⌄"}</button></div>`:"";
     const gk=zone+"|"+q;if(gk!==listKey){listKey=gk;listAll=false;}
