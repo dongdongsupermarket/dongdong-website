@@ -3018,7 +3018,7 @@ function suggTerms(){if(_SUGT)return _SUGT;const M=new Map(),add=(t,w)=>{t=Strin
   CATS.forEach(c=>{add(c.zh,5);add(c.en,4)});
   return _SUGT=[...M.values()];}
 const SVGQ='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
-function suggest(raw){const box=$("sugg");if(!box||!SUGGEST_ON)return;let v=toSimp(String(raw||"")).toLowerCase().replace(/[’']/g,"").trim();
+function suggest(raw){const box=$("sugg");if(!box||!SUGGEST_ON)return;if(document.activeElement!==$("q")){box.hidden=true;return;}let v=toSimp(String(raw||"")).toLowerCase().replace(/[’']/g,"").trim();
   if(!/[\u3400-\u9fff]/.test(v))v=v.replace(/\s+/g," ");
   if(!v){box.hidden=true;return;}
   const lat=!/[\u3400-\u9fff\uac00-\ud7af]/.test(v),vq=lat?v.replace(/ /g,""):v;
@@ -3044,10 +3044,14 @@ function suggHide(){const b=$("sugg");if(b)b.hidden=true;suggSel=-1;}
 if($("sugg")){
   $("q").addEventListener("input",e=>{clearTimeout(suggT);const v=e.target.value;suggT=setTimeout(()=>suggest(v),qComp?60:120);});
   $("q").addEventListener("focus",e=>{if(e.target.value.trim())suggest(e.target.value);});
-  $("q").addEventListener("blur",()=>setTimeout(suggHide,180));
+  $("q").addEventListener("blur",()=>{clearTimeout(suggT);setTimeout(()=>{if(document.activeElement!==$("q"))suggHide();},180);});
+  /* 点页面其他地方、滚动、切走页面，推荐列表都收起 */
+  document.addEventListener("pointerdown",e=>{const b=$("sugg");if(!b||b.hidden)return;if(e.target.closest("#sugg")||e.target.closest(".search"))return;clearTimeout(suggT);suggHide();},true);
+  window.addEventListener("blur",()=>{clearTimeout(suggT);suggHide();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(suggT);suggHide();}});
   $("q").addEventListener("keydown",e=>{const b=$("sugg");if(b.hidden)return;const L=[...b.querySelectorAll("button")];
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();suggSel=(suggSel+(e.key==="ArrowDown"?1:-1)+L.length+1)%(L.length+1)-0;if(suggSel>=L.length)suggSel=-1;L.forEach((x,i)=>x.classList.toggle("on",i===suggSel));}
-    else if(e.key==="Enter"){if(suggSel>=0&&L[suggSel]){e.preventDefault();L[suggSel].click();}else{suggHide();e.target.blur();}}
+    else if(e.key==="Enter"){clearTimeout(suggT);if(suggSel>=0&&L[suggSel]){e.preventDefault();L[suggSel].click();}else{suggHide();e.target.blur();}}
     else if(e.key==="Escape")suggHide();});
   $("sugg").addEventListener("mousedown",e=>e.preventDefault());
   $("sugg").addEventListener("click",e=>{const t=e.target.closest("[data-sq]"),p=e.target.closest("[data-sp]");
