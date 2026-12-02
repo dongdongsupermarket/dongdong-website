@@ -1173,7 +1173,7 @@ const PRODUCTS_RAW=[
  {"c": "ready", "zh": "康乐香卤肥肠", "en": "Honor Soya Pig Intestines", "spec": "200g", "price": 4.09, "img": "img/nw_p14_10.jpg", "kw": "预制菜 料理包 加热即食 ready meal"},
  {"c": "luwei", "zh": "秦老吉 Qinlaoji 德州五香扒鸡", "en": "Qinlaoji Dezhou Five Spice Braised Chicken", "spec": "600g", "price": 8.99, "arr": "27/11/2026", "arrNew": true, "img": "img/hd4_qlj_paji600.jpg", "kw": "扒鸡 德州扒鸡 五香扒鸡 烧鸡 卤鸡 整鸡 秦老吉 熟食 卤味 下酒菜 dezhou chicken braised chicken five spice chicken whole chicken paji qinlaoji qlj"},
  {"c": "ready", "zh": "五香猪耳朵", "en": "Spiced Pork Ear", "spec": "270g", "price": 4.95, "img": "img/nw_p2_04.jpg", "kw": "预制菜 料理包 加热即食 ready meal 卤味 卤猪耳 lu wei braised"},
- {"c": "soy", "zh": "海天酱油 阳光美味（生抽）", "en": "Haday Sunshine Light Soy Sauce", "spec": "500ml", "price": 1.39, "img": "img/ph_hd_light.jpg"},
+ {"c": "soy", "zh": "海天酱油鲜味生抽", "en": "Haday Delicious Light Soy Sauce", "spec": "500ml", "price": 1.39, "img": "img/ph_hd_light.jpg", "kw": "海天酱油 阳光美味（生抽） 阳光美味 生抽 Haday Sunshine Light Soy Sauce"},
  {"c": "soy", "zh": "海天 Haday 招牌老抽王", "en": "Haday Signature Dark Soy Sauce", "spec": "500ml", "price": 2.39, "img": "img/ph_hd_dark.jpg", "kw": "海天招牌酱油（老抽）"},
  {"c": "soy", "zh": "李锦记 Lee Kum Kee 特级鲜味生抽", "en": "Lee Kum Kee Premium Light Soy Sauce", "spec": "500ml", "price": 1.79, "img": "img/ph_lkk_light.jpg"},
  {"c": "soy", "zh": "李锦记 Lee Kum Kee 特级老抽", "en": "Lee Kum Kee Premium Dark Soy Sauce", "spec": "500ml", "price": 1.99, "arr": "25/11/2026", "img": "img/ph_lkk_dark.jpg", "kw": "李锦记特级老抽"},
@@ -3976,7 +3976,7 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
     else if(toks.length>1&&r.some((v,j)=>v>=1.8&&toks[j].length>=3))part.push({p,i,sc});});
   /* 热卖商品搜索时排最前：李锦记 → 海天 → 珠江桥（只排这几样主打货，其他照常按相关度） */
   const HOT=["李锦记特级鲜味生抽","李锦记特级老抽","李锦记熊猫牌鲜味蚝油","李锦记旧庄特级蚝油","李锦记纯酿陈醋",
-    "海天酱油 阳光美味（生抽）","海天招牌老抽王","海天上等鲜蚝油","海天招牌鲜蚝油","海天陈醋",
+    "海天酱油鲜味生抽","海天招牌老抽王","海天上等鲜蚝油","海天招牌鲜蚝油","海天陈醋",
     "珠江桥牌生抽王","珠江桥牌老抽王"];
   const nz=x=>String(x||"").replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z&'.\s]+/g,"");const HOTN=HOT.map(nz);const hr=p=>{const k=HOTN.indexOf(nz(p.zh));return k<0?999:k};
   const qe=q.replace(/chili/g,"chilli");const QX={"豆腐":["鱼豆腐","豆腐鱼","豆腐包","豆腐福袋","海鲜豆腐","海藻豆腐","鱼饼","煎饺"],"tofu":["fish tofu","seafood tofu","fish"]}[q]||[];const xr=p=>QX.some(x=>nameOf(p).includes(x))?1:0;const ew=p=>{if(xr(p))return 0;const z=String(p.zh||"").replace(/（[^）]*）|\([^)]*\)/g,"").trim().toLowerCase(),e=String(p.en||"").replace(/\([^)]*\)/g,"").trim().toLowerCase();return (z.endsWith(q)||e.endsWith(q)||e.endsWith(qe))?1:0};
