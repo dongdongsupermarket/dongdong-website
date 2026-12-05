@@ -4632,7 +4632,7 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
     st.n++;st.last=now;st.lastAny=now;st.lastDay=today;st.seen=R.map(function(r){return r.id});save();
     var isNew=function(r){return prev.length&&prev.indexOf(r.id)<0};
     var newOnes=R.filter(isNew);
-    var pick=["mapo","tteokbokki","crispyduck","sushiroll","greencurry"].map(function(id){return R.find(function(r){return r.id===id})});
+    var pick=["blackbeanbeefnoodle","sushiroll","greencurry","mapo","tteokbokki"] /* 店主 05/12 20:19 选：火锅(本周) + 豉汁牛肉炒面、家庭寿司卷、泰式绿咖喱鸡 */.map(function(id){return R.find(function(r){return r.id===id})});
     var list=newOnes.concat([feat],pick).filter(function(r,i,a){return r&&a.indexOf(r)===i}).slice(0,4);
     var esc=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
     var BB=function(zh,en){return '<span class="lz">'+zh+'</span> <span class="le">'+en+'</span>'};
