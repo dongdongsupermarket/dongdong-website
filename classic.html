@@ -2637,7 +2637,10 @@ const isSaleNew=p=>{if(!p.saleFrom)return false;const d=(new Date(new Date().toD
 const bbdSoon=p=>{if(!p.bbd)return false;const d=(ukDate(p.bbd)-new Date(new Date().toDateString()))/864e5;return d>=0&&d<=7;};
 const byNewest=(a,b)=>(saleT(b)-saleT(a))||(promoPct(b)-promoPct(a));
 const luLast=(a,b)=>(a.c==="luwei"?1:0)-(b.c==="luwei"?1:0); /* 特价里：先其他货品，熟食（卤味）排最后 */
-const byBest=(a,b)=>luLast(a,b)||((bbdSoon(b)?1:0)-(bbdSoon(a)?1:0))||(promoPct(b)-promoPct(a))||(saleT(b)-saleT(a));
+/* 特价区分组（店主 05/12）：干货调料、米面零食等排最前，蔬菜豆腐等鲜货其次，肉类和冷冻排最后 */
+const SALE_LAST_C=new Set(["sausage","meat","ready","seafood","freshmeat","freshfish","roastmeat","luwei"]);
+const saleRank=p=>{const z=(CATS.find(c=>c.id===p.c)||{}).z;return (z==="frozen"||SALE_LAST_C.has(p.c))?4:(z==="fresh"||z==="freshzone"||z==="chilled")?3:z==="household"?2:(z==="snacks"||z==="drinks")?1:0};
+const byBest=(a,b)=>(saleRank(a)-saleRank(b))||luLast(a,b)||((bbdSoon(b)?1:0)-(bbdSoon(a)?1:0))||(promoPct(b)-promoPct(a))||(saleT(b)-saleT(a));
 const CN_NUM=["零","一","二","三","四","五","六","七","八","九","十"];
 function dealText(d){
   if(d.type==="nfor")return [d.tiers.map(t=>`${t.n} 个 ${money(t.price)}`).join("、"),d.tiers.map(t=>`${t.n} for ${money(t.price)}`).join(", ")];
