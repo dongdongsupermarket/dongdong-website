@@ -4397,7 +4397,7 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
 @media (min-width:640px){#ddkp{align-items:center;padding:20px}#ddkp .kp{border-radius:22px}}
 #ddkp .kh{background:var(--sign,#17281e);background:linear-gradient(160deg,#1f4d37 0%,#17281e 100%);color:#f7f1df;padding:22px 22px 18px;position:relative;border-radius:22px 22px 0 0;text-align:center}
 #ddkp .kh:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#d6b25e,transparent)}
-#ddkp .kh small{display:block;font-size:11px;letter-spacing:.32em;color:#d6b25e;font-weight:700;margin-bottom:8px}
+#ddkp .kh small{display:block;font-size:10.5px;letter-spacing:.22em;color:#d6b25e;font-weight:700;margin-bottom:8px}
 #ddkp .kh h2{margin:0;font-family:var(--cn-display);font-weight:700;font-size:26px;line-height:1.25;letter-spacing:.02em}
 #ddkp .kh h2,#ddkp .kh h2 .lz{color:#f7f1df!important}
 #ddkp .kh h2 .le{display:block;font-size:14.5px;font-weight:500;font-style:italic;color:#d6b25e!important;opacity:1;margin-top:3px;font-family:var(--en-display)}
@@ -4458,10 +4458,10 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
     var head=newOnes.length?BB("东东厨房上新菜了","New dishes in Dong Dong Kitchen"):BB("跟东东学做饭","Cook with Dong Dong");
     var w=document.createElement("div");w.id="ddkp";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","ddkpT");
     w.innerHTML='<div class="kp"><div class="kh"><button type="button" class="kx" aria-label="关闭 Close">×</button>'+
-      '<small>'+(newOnes.length?"NEW DISHES":"NEW")+' · 東東厨房</small><h2 id="ddkpT">'+head+'</h2>'+
+      '<small>'+(newOnes.length?"NEW DISHES":"NEW")+' · 東東厨房 · DONG DONG KITCHEN</small><h2 id="ddkpT">'+head+'</h2>'+
       '<p>'+BB("免费家常菜谱，中英双语，一步一步教","Free step-by-step recipes in English & 中文")+'</p></div>'+
-      '<div class="kb"><div class="mt">'+BB("精选菜谱","FEATURED")+'</div><ul>'+list.map(function(r){return '<li><b>'+BB(esc(r.zh),esc(r.en))+'</b>'+(isNew(r)?'<span class="wk">'+BB("新","New")+'</span>':r===feat?'<span class="wk">'+BB("本周","This week")+'</span>':'')+'<span class="dt"></span><span class="mn">'+(r.mins||"")+' min</span></li>'}).join("")+'</ul>'+
-      '<div class="pts"><div><b>'+R.length+'</b>'+BB("道菜，持续上新","dishes & counting")+'</div><div><b>一键</b>'+BB("用料加进购物车","Add all to basket")+'</div><div><b>中英</b>'+BB("双语步骤","Bilingual steps")+'</div></div>'+
+      '<div class="kb"><div class="mt">'+BB("精选菜谱","FEATURED RECIPES")+'</div><ul>'+list.map(function(r){return '<li><b>'+BB(esc(r.zh),esc(r.en))+'</b>'+(isNew(r)?'<span class="wk">'+BB("新","New")+'</span>':r===feat?'<span class="wk">'+BB("本周","This week")+'</span>':'')+'<span class="dt"></span><span class="mn">'+(r.mins||"")+' min</span></li>'}).join("")+'</ul>'+
+      '<div class="pts"><div><b>'+R.length+'</b>'+BB("道菜，持续上新","dishes · more coming")+'</div><div><b>一键</b>'+BB("用料加进购物车","Add all to basket")+'</div><div><b>中英</b>'+BB("双语步骤","Bilingual steps")+'</div></div>'+
       '<button type="button" class="go">'+BB("去东东厨房看看 →","Explore Dong Dong Kitchen →")+'</button>'+
       '<button type="button" class="later">'+BB("以后再说","Maybe later")+'</button></div></div>';
     document.body.appendChild(w);
