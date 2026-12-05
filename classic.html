@@ -4415,6 +4415,8 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
 #ddkp .later{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted,#5f6a60);font-size:14px;cursor:pointer;padding:6px 10px}
 </style>
 <script>(function(){
+  var ON=false;               /* 店主 05/12 19:47：晚一点再上线。要上线时改成 true（并把 KEY 版本号加 1，这几分钟里已经看过的客人也会重新看到） */
+  if(!ON)return;
   var KEY="dd-pop-kitchen-v1";
   try{if(localStorage.getItem(KEY))return}catch(e){return}
   try{var u=new URLSearchParams(location.search);if(u.get("go")||u.get("q")||u.get("item")||location.hash==="#terms")return}catch(e){}
