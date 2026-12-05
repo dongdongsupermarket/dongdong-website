@@ -4570,55 +4570,79 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
 
 <!-- dd-kitchen-pop: 東東厨房上新弹窗（店主 05/12 要的）。每台手机只弹一次；换新内容时改 KEY 的版本号就会重新弹 -->
 <style>
-#ddkp{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,28,21,.55);opacity:0;transition:opacity .25s;padding:0}
+/* 東東厨房弹窗：跟网站一样的奶油底 + 深绿 + 金色，像一张菜单卡 */
+#ddkp{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,22,16,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .28s}
 #ddkp.on{opacity:1}
-#ddkp .kp{position:relative;width:100%;max-width:440px;background:var(--surface,#fffdf7);color:var(--ink,#1c2a22);border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.25);transform:translateY(30px);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+#ddkp .kp{position:relative;width:100%;max-width:420px;background:var(--surface,#fffdf7);color:var(--ink,#1c2a22);border-radius:22px 22px 0 0;box-shadow:0 -10px 44px rgba(0,0,0,.28);transform:translateY(36px);transition:transform .34s cubic-bezier(.2,.8,.2,1);max-height:90vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0)}
 #ddkp.on .kp{transform:none}
-@media (min-width:640px){#ddkp{align-items:center;padding:20px}#ddkp .kp{border-radius:20px}}
-#ddkp .kh{background:#a8402a;color:#fbf1e2;padding:18px 20px 14px;position:relative}
-#ddkp .kh small{display:block;font-size:11.5px;letter-spacing:3px;color:#f4cf8a;font-weight:700;margin-bottom:6px}
-#ddkp .kh h2{margin:0;font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;font-size:27px;line-height:1.2}
-#ddkp .kh p{margin:6px 0 0;font-size:14.5px;color:#f6dcc6;line-height:1.45}
-#ddkp .kh .lz,#ddkp .kh .le{color:inherit!important;opacity:1}#ddkp .kh h2,#ddkp .kh h2 .lz,#ddkp .kh small .lz{color:#fbf1e2!important}#ddkp .kh h2 .le{display:block;font-size:15px;font-family:inherit;font-weight:600;color:#f4cf8a!important;margin-top:2px}#ddkp .kh p .le{display:block;font-size:12.5px}
-#ddkp .kx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:36px;cursor:pointer}
-#ddkp .kb{padding:10px 20px 14px}
-#ddkp ul{list-style:none;margin:0 0 14px;padding:0}
-#ddkp li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line,#e2dccb);font-size:14.5px}#ddkp li b .le{display:block;font-size:11.5px;font-weight:500;color:var(--muted,#5f6a60)}
-#ddkp li b{font-weight:700}
-#ddkp li .dt{flex:1;border-bottom:2px dotted var(--line,#e2dccb);transform:translateY(-4px);min-width:12px}
-#ddkp li .mn{font-size:12.5px;color:var(--muted,#5f6a60);white-space:nowrap}
-#ddkp li .wk{background:#a8402a;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px;white-space:nowrap}
-#ddkp .pts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px;text-align:center;font-size:12px;color:var(--muted,#5f6a60);line-height:1.3}#ddkp .pts .le{display:block;font-size:10.5px}
-#ddkp .pts div{background:var(--bg,#f6f2e7);border-radius:12px;padding:7px 4px}
-#ddkp .pts b{display:block;font-size:17px;margin-bottom:1px}
-#ddkp .go{display:block;width:100%;border:0;border-radius:14px;background:var(--green,#1f4d37);color:#fff;font-size:16px;font-weight:700;padding:12px;cursor:pointer}#ddkp .go .le{display:block;font-size:12px;font-weight:500}
-#ddkp .go .le{color:#d9e6dd;opacity:1}
-#ddkp .later{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted,#5f6a60);font-size:14px;cursor:pointer;padding:6px 10px}
+@media (min-width:640px){#ddkp{align-items:center;padding:20px}#ddkp .kp{border-radius:22px}}
+#ddkp .kh{background:var(--sign,#17281e);background:linear-gradient(160deg,#1f4d37 0%,#17281e 100%);color:#f7f1df;padding:22px 22px 18px;position:relative;border-radius:22px 22px 0 0;text-align:center}
+#ddkp .kh:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#d6b25e,transparent)}
+#ddkp .kh small{display:block;font-size:11px;letter-spacing:.32em;color:#d6b25e;font-weight:700;margin-bottom:8px}
+#ddkp .kh h2{margin:0;font-family:var(--cn-display);font-weight:700;font-size:26px;line-height:1.25;letter-spacing:.02em}
+#ddkp .kh h2,#ddkp .kh h2 .lz{color:#f7f1df!important}
+#ddkp .kh h2 .le{display:block;font-size:14.5px;font-weight:500;font-style:italic;color:#d6b25e!important;opacity:1;margin-top:3px;font-family:var(--en-display)}
+#ddkp .kh p{margin:8px 0 0;font-size:13.5px;color:#cfd8cf;line-height:1.45}
+#ddkp .kh p .lz,#ddkp .kh p .le{color:inherit!important;opacity:1}#ddkp .kh p .le{display:block;font-size:12px;color:#a9b8ad!important}
+#ddkp .kx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(214,178,94,.45);background:transparent;color:#d6b25e;font-size:19px;line-height:30px;cursor:pointer}
+#ddkp .kb{padding:14px 22px 16px}
+#ddkp .mt{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-family:var(--cn-display);font-size:13px;letter-spacing:.2em;color:var(--gold,#b98f35);font-weight:700}
+#ddkp .mt:before,#ddkp .mt:after{content:"";flex:1;height:1px;background:var(--line,#e2dccb)}
+#ddkp ul{list-style:none;margin:0 0 12px;padding:0}
+#ddkp li{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#e2dccb)}
+#ddkp li:last-child{border-bottom:0}
+#ddkp li b{font-weight:700;font-size:15px;font-family:var(--cn-display)}
+#ddkp li b .le{display:block;font-size:11.5px;font-weight:500;color:var(--muted,#5f6a60);font-family:var(--body)}
+#ddkp li .dt{flex:1;border-bottom:1px dotted var(--gold,#b98f35);opacity:.6;transform:translateY(-5px);min-width:10px}
+#ddkp li .mn{font-size:12px;color:var(--muted,#5f6a60);white-space:nowrap}
+#ddkp li .wk{border:1px solid var(--gold,#b98f35);color:var(--gold,#b98f35);border-radius:99px;font-size:10.5px;font-weight:700;padding:0 7px;margin-left:2px;white-space:nowrap;align-self:center}
+#ddkp li .wk .le{display:none}
+#ddkp .pts{display:flex;justify-content:center;gap:0;margin:0 0 14px;font-size:12px;color:var(--muted,#5f6a60);text-align:center}
+#ddkp .pts div{flex:1;padding:2px 6px;line-height:1.35}
+#ddkp .pts div+div{border-left:1px solid var(--line,#e2dccb)}
+#ddkp .pts b{display:block;font-size:16px;color:var(--green,#1f4d37);font-family:var(--cn-display)}
+#ddkp .pts .le{display:block;font-size:10.5px}
+#ddkp .go{display:block;width:100%;border:0;border-radius:14px;background:var(--green,#1f4d37);color:#f7f1df;font-size:16px;font-weight:700;padding:12px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(214,178,94,.55)}
+#ddkp .go .lz{color:#f7f1df}#ddkp .go .le{display:block;font-size:11.5px;font-weight:500;color:#d6b25e;opacity:1}
+#ddkp .later{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted,#5f6a60);font-size:13.5px;cursor:pointer;padding:6px 10px}
 </style>
 <script>(function(){
-  var ON=false;               /* 店主 05/12 19:47：晚一点再上线。要上线时改成 true（并把 KEY 版本号加 1，这几分钟里已经看过的客人也会重新看到） */
+  var ON=false;               /* 店主 05/12 19:47：先设计好，晚一点再上线。要上线时改成 true */
   if(!ON)return;
-  var KEY="dd-pop-kitchen-v1";
-  try{if(localStorage.getItem(KEY))return}catch(e){return}
+  /* 规则（店主 05/12 19:51 同意）：新客人第一次打开一定弹；点了「去东东厨房」就不再弹；
+     没点进去的，每天第一次打开弹一次，一共弹 3 天，之后不弹（店主 05/12 19:52）；
+     上了新菜或换了本周推荐（内容签名变了），所有人重新算，再弹（两次弹窗之间至少隔 1 天）。 */
+  var SK="dd-pop-kitchen",DAY=864e5,now=Date.now();
+  var st={};try{st=JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){return}
   try{var u=new URLSearchParams(location.search);if(u.get("go")||u.get("q")||u.get("item")||location.hash==="#terms")return}catch(e){}
+  var R=(typeof RECIPES!=="undefined"&&RECIPES)||[];if(!R.length)return;
+  var feat=R.find(function(r){return r.feature})||R[0];
+  var sig=feat.id+"|"+R.map(function(r){return r.id}).sort().join(",");
+  if(st.sig!==sig){if(st.lastAny&&new Date(st.lastAny).toDateString()===new Date().toDateString())return;st={sig:sig,n:0,clicked:false,last:0,lastAny:st.lastAny||0,seen:st.seen||[]}}
+  var today=new Date().toDateString();
+  if(st.clicked||st.n>=3)return;                 /* 最多弹 3 次 */
+  if(st.lastDay===today)return;                  /* 一天只弹一次 */
+  function save(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
   function show(){
     if(document.getElementById("ddkp"))return;
     var kb=document.querySelector('[data-z="kitchen"]');if(!kb)return;
-    if(kb.getAttribute("aria-pressed")==="true")return;            // 已经在厨房里就不弹
-    if(document.querySelector("dialog[open],.modal.on,#cart.open"))return; // 别的窗开着就不打扰
-    try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
-    var R=(typeof RECIPES!=="undefined"&&RECIPES)||[];
-    var pick=["mapo","tteokbokki","crispyduck","sushiroll","greencurry"];
-    var feat=R.find(function(r){return r.feature})||R[0];
-    var list=[feat].concat(pick.map(function(id){return R.find(function(r){return r.id===id})})).filter(function(r,i,a){return r&&a.indexOf(r)===i}).slice(0,4);
+    if(kb.getAttribute("aria-pressed")==="true")return;
+    if(document.querySelector("dialog[open],.modal.on,#cart.open"))return;
+    var prev=st.seen||[];
+    st.n++;st.last=now;st.lastAny=now;st.lastDay=today;st.seen=R.map(function(r){return r.id});save();
+    var isNew=function(r){return prev.length&&prev.indexOf(r.id)<0};
+    var newOnes=R.filter(isNew);
+    var pick=["mapo","tteokbokki","crispyduck","sushiroll","greencurry"].map(function(id){return R.find(function(r){return r.id===id})});
+    var list=newOnes.concat([feat],pick).filter(function(r,i,a){return r&&a.indexOf(r)===i}).slice(0,4);
     var esc=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
     var BB=function(zh,en){return '<span class="lz">'+zh+'</span> <span class="le">'+en+'</span>'};
+    var head=newOnes.length?BB("东东厨房上新菜了","New dishes in Dong Dong Kitchen"):BB("跟东东学做饭","Cook with Dong Dong");
     var w=document.createElement("div");w.id="ddkp";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","ddkpT");
     w.innerHTML='<div class="kp"><div class="kh"><button type="button" class="kx" aria-label="关闭 Close">×</button>'+
-      '<small>NEW · 東東厨房</small><h2 id="ddkpT">'+BB("跟东东学做饭","Cook with Dong Dong")+'</h2>'+
+      '<small>'+(newOnes.length?"NEW DISHES":"NEW")+' · 東東厨房</small><h2 id="ddkpT">'+head+'</h2>'+
       '<p>'+BB("免费家常菜谱，中英双语，一步一步教","Free step-by-step recipes in English & 中文")+'</p></div>'+
-      '<div class="kb"><ul>'+list.map(function(r){return '<li><b>'+BB(esc(r.zh),esc(r.en))+'</b>'+(r===feat?'<span class="wk">'+BB("本周","This week")+'</span>':'')+'<span class="dt"></span><span class="mn">'+(r.mins||"")+' min</span></li>'}).join("")+'</ul>'+
-      '<div class="pts"><div><b>'+R.length+'</b>'+BB("道菜","dishes")+'</div><div><b>🛒</b>'+BB("一键加用料","Add all ingredients")+'</div><div><b>🥢</b>'+BB("家里有的可替换","Swap freely")+'</div></div>'+
+      '<div class="kb"><div class="mt">'+BB("精选菜谱","FEATURED")+'</div><ul>'+list.map(function(r){return '<li><b>'+BB(esc(r.zh),esc(r.en))+'</b>'+(isNew(r)?'<span class="wk">'+BB("新","New")+'</span>':r===feat?'<span class="wk">'+BB("本周","This week")+'</span>':'')+'<span class="dt"></span><span class="mn">'+(r.mins||"")+' min</span></li>'}).join("")+'</ul>'+
+      '<div class="pts"><div><b>'+R.length+'</b>'+BB("道菜，持续上新","dishes & counting")+'</div><div><b>一键</b>'+BB("用料加进购物车","Add all to basket")+'</div><div><b>中英</b>'+BB("双语步骤","Bilingual steps")+'</div></div>'+
       '<button type="button" class="go">'+BB("去东东厨房看看 →","Explore Dong Dong Kitchen →")+'</button>'+
       '<button type="button" class="later">'+BB("以后再说","Maybe later")+'</button></div></div>';
     document.body.appendChild(w);
@@ -4628,7 +4652,7 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
     function onKey(e){if(e.key==="Escape")close()}
     document.addEventListener("keydown",onKey);
     w.addEventListener("click",function(e){if(e.target===w||e.target.closest(".kx,.later"))close()});
-    w.querySelector(".go").addEventListener("click",function(){close();kb.click();setTimeout(function(){var g=document.getElementById("grid")||kb;g.scrollIntoView({behavior:"smooth",block:"start"})},80)});
+    w.querySelector(".go").addEventListener("click",function(){st.clicked=true;save();close();kb.click();setTimeout(function(){var g=document.getElementById("grid")||kb;g.scrollIntoView({behavior:"smooth",block:"start"})},80)});
   }
   function arm(){setTimeout(show,1800)}
   if(document.readyState==="complete")arm();else window.addEventListener("load",arm);
