@@ -26,6 +26,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 "PingFang 
 .bc .qr{width:132px;height:132px;margin:8px auto 0}.bc .qr svg{width:100%;height:100%}
 .bc p{margin:2px 0 0;color:#111;font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.12em}
 .back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--g);font:600 15px sans-serif;text-decoration:none}
+.lng{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);flex:none}.lng button{border:0;background:none;padding:9px 10px;font:600 13px sans-serif;color:var(--mute)}.lng button[aria-pressed=true]{background:var(--g);color:#fff}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
 .bal{font:900 56px/1 serif;color:var(--g)}.bal small{font:500 16px sans-serif;color:var(--mute);margin-left:6px}
 .worth{margin:8px 0 14px}.worth b{color:var(--red);font-size:20px}
@@ -47,8 +48,8 @@ input{width:100%;font:16px inherit;padding:12px;border-radius:12px;border:1px so
 </style>
 </head>
 <body>
-<div class="wrap" style="padding-bottom:0"><a class="back" id="back" href="/">‹ 返回東東超市 Back to shop</a></div>
-<div class="wrap" id="app" style="padding-top:0"><p class="load">加载中… Loading…</p></div>
+<div class="wrap" style="padding-bottom:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><a class="back" id="back" href="/">‹ 返回東東超市 Back to shop</a><div id="lng" class="lng"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="both">中/EN</button></div></div>
+<div class="wrap" id="app" style="padding-top:0"><p class="load">Loading… 加载中…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
@@ -64,35 +65,43 @@ const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].ma
 const normPhone=s=>{let d=String(s).replace(/\D/g,"");if(d.startsWith("44")&&d.length===12)d="0"+d.slice(2);if(d.length===10&&d[0]==="7")d="0"+d;return d};
 const ds=t=>{if(!t)return"";const d=t.toDate?t.toDate():new Date(t);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`};
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let LANG=get("dd-lang");if(!["zh","en","both"].includes(LANG))LANG=(navigator.languages||[navigator.language||""]).some(l=>/^zh/i.test(l))?"both":"en";
+/* T(中文, English, 两种都显示时的分隔) */
+const T=(z,e,sep="<br>")=>LANG==="zh"?z:LANG==="en"?e:z+sep+e;
+const NOTE={"购物":"Shopping","寄存":"Storage","国际转运":"Forwarding","接送机":"Airport transfer","快递运费":"Postage","抵扣":"Points used","撤销：":"Undone: ","入会":"Joined","网单":"Online order"};
+const tn=n=>LANG==="en"?Object.keys(NOTE).reduce((s,k)=>s.split(k).join(NOTE[k]),String(n||"")).replace(/（/g," (").replace(/）/g,")"):String(n||"");
+const lb=()=>{document.documentElement.lang=LANG==="en"?"en":"zh";$("#back").textContent=LANG==="zh"?"‹ 返回東東超市":LANG==="en"?"‹ Back to shop":"‹ 返回東東超市 Back to shop";
+ document.querySelectorAll("#lng button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG))};
+document.querySelectorAll("#lng button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;put("dd-lang",LANG);lb();tok?card(false):join()});
 let tok=new URLSearchParams(location.search).get("c")||get("dd-member");
 
 function join(msg=""){
- A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 会员积分</b><small>DONG DONG REWARDS CARD</small></div></div>
- <p style="margin:14px 0 0">每消费 £1 积 1 分，满 100 分抵 £1。<br><span style="opacity:.85;font-size:14px">Earn 1 point per £1 · 100 points = £1 off</span></p></div>
- ${notApp?`<div class="tip" style="margin-top:14px;background:#fff6d6;border-color:#e8c34a"><b>📲 建议先装東東 App 再办卡</b>，卡放在 App 里，以后一点就打开、不会丢。<a href="help.html#app">怎么装 How to install</a><br><span style="font-size:14px">Tip: add the Dong Dong app to your home screen first, then join from inside the app so your card is always there.</span></div>`:""}
- <form class="box" id="jf"><h2>30 秒入会 · Join in 30 seconds</h2>
- <label for="jn">名字 Name</label><input id="jn" required maxlength="40" autocomplete="name" placeholder="例：李明 / Li Ming">
- <label for="jp">手机号 Mobile</label><input id="jp" required inputmode="tel" autocomplete="tel" placeholder="07…">
- <div class="chk"><input type="checkbox" id="jc" required><label for="jc" style="margin:0">我同意東東超市保存我的名字和手机号，只用于会员积分和店里通知；可随时联系店里删除。<br>I agree Dong Dong may keep my name and mobile number for rewards and shop updates only. I can ask for them to be deleted at any time.</label></div>
- <button class="btn" id="jb">入会 Join</button><div class="msg bad" id="jm">${esc(msg)}</div>
- <div class="tip">已经是会员、换了手机或卡不见了？到收银台报手机号，员工给你扫码找回；不在店里可以 WhatsApp 联系我们发链接。积分都在，不会丢。<br>Already a member but lost your card? Give your mobile number at the till and we'll bring it back — or message us on WhatsApp. Your points are safe.</div></form>
- <div class="box" id="rf"><h2>已经有卡了？Already have a card?</h2>
- <p class="rule" style="margin:0 0 8px">在 Safari / 浏览器里办过卡，想放进主屏幕的東東 App：先在浏览器里打开你的卡，点「复制我的卡链接」，再回到这里粘贴。<br>Joined in Safari/your browser? Open your card there, tap "Copy my card link", then paste it here.</p>
- <input id="rl" placeholder="粘贴卡链接 Paste card link" autocomplete="off"><button class="btn" id="rb" type="button" style="margin-top:8px">放进 App Add card</button><div class="msg bad" id="rm"></div></div>
+ A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>${T("東東超市 会员积分","Dong Dong Rewards Card"," ")}</b><small>${LANG==="en"?"東東超市 · HUDDERSFIELD":"DONG DONG REWARDS CARD"}</small></div></div>
+ <p style="margin:14px 0 0">${T("每消费 £1 积 1 分，满 100 分抵 £1。","Earn 1 point per £1 · 100 points = £1 off")}</p></div>
+ ${notApp?`<div class="tip" style="margin-top:14px;background:#fff6d6;border-color:#e8c34a">${T(`<b>📲 建议先装東東 App 再办卡</b>，卡放在 App 里，以后一点就打开、不会丢。`,`<b>📲 Tip: get the Dong Dong app first</b>, then join from inside the app so your card is always there.`)} <a href="help.html#app">${T("怎么装","How to install"," ")}</a></div>`:""}
+ <form class="box" id="jf"><h2>${T("30 秒入会","Join in 30 seconds"," · ")}</h2>
+ <label for="jn">${T("名字","Name"," ")}</label><input id="jn" required maxlength="40" autocomplete="name" placeholder="${LANG==="en"?"e.g. Emma":"例：李明 / Li Ming"}">
+ <label for="jp">${T("手机号","Mobile number"," ")}</label><input id="jp" required inputmode="tel" autocomplete="tel" placeholder="07…">
+ <div class="chk"><input type="checkbox" id="jc" required><label for="jc" style="margin:0">${T("我同意東東超市保存我的名字和手机号，只用于会员积分和店里通知；可随时联系店里删除。","I agree Dong Dong may keep my name and mobile number for rewards and shop updates only. I can ask for them to be deleted at any time.")}</label></div>
+ <button class="btn" id="jb">${T("入会","Join"," ")}</button><div class="msg bad" id="jm">${esc(msg)}</div>
+ <div class="tip">${T("已经是会员、换了手机或卡不见了？到收银台报手机号，员工给你扫码找回；不在店里可以 WhatsApp 联系我们发链接。积分都在，不会丢。","Already a member but lost your card? Give your mobile number at the till and we'll bring it back — or message us on WhatsApp. Your points are safe.")}</div></form>
+ <div class="box" id="rf"><h2>${T("已经有卡了？","Already have a card?"," ")}</h2>
+ <p class="rule" style="margin:0 0 8px">${T("在 Safari / 浏览器里办过卡，想放进主屏幕的東東 App：先在浏览器里打开你的卡，点「复制我的卡链接」，再回到这里粘贴。",'Joined in Safari or your browser? Open your card there, tap "Copy my card link", then paste it here.')}</p>
+ <input id="rl" placeholder="${T("粘贴卡链接","Paste card link"," ")}" autocomplete="off"><button class="btn" id="rb" type="button" style="margin-top:8px">${T("放进 App","Add card"," ")}</button><div class="msg bad" id="rm"></div></div>
  <p class="foot">東東超市 Dong Dong Supermarket · 29–37 Beast Market, Huddersfield · <a href="/">dongdong.co.uk</a></p>`;
  $("#jf").onsubmit=async e=>{e.preventDefault();const name=$("#jn").value.trim(),phone=normPhone($("#jp").value);
-  if(phone.length<10){$("#jm").textContent="请填正确的手机号 Please check your mobile number";return}
+  if(phone.length<10){$("#jm").textContent=T("请填正确的手机号","Please check your mobile number"," ");return}
   $("#jb").disabled=true;$("#jm").textContent="";
   const t=rnd(24),no="DD"+rnd(8),b=writeBatch(db);
   b.set(doc(db,"members",t),{no,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:"self"});
   b.set(doc(db,"phones",phone),{t});
   try{await b.commit();tok=t;put("dd-member",t);history.replaceState(null,"","?c="+t);card(true)}
-  catch(err){$("#jb").disabled=false;$("#jm").textContent=String(err.code||"").includes("permission")?"这个手机号已经入会了：如果你在 Safari/浏览器里办过，用下面「已经有卡了？」把卡放进来；否则到收银台找回。This number is already a member — use \"Already have a card?\" below, or ask at the till.":"网络有问题，请再试一次。Network error, please try again."}};
+  catch(err){$("#jb").disabled=false;$("#jm").textContent=String(err.code||"").includes("permission")?T("这个手机号已经入会了：如果你在 Safari/浏览器里办过，用下面「已经有卡了？」把卡放进来；否则到收银台找回。",'This number is already a member — use "Already have a card?" below, or ask at the till.'," "):T("网络有问题，请再试一次。","Network error, please try again."," ")}};
  $("#rb").onclick=async()=>{const v=$("#rl").value.trim();let t="";try{t=new URL(v).searchParams.get("c")||""}catch(e){}if(!t){const m=v.match(/[2-9A-HJ-NP-Z]{20,}/);t=m?m[0]:""}
-  if(!t){$("#rm").textContent="没认出卡链接，请重新复制。Link not recognised — please copy it again.";return}
+  if(!t){$("#rm").textContent=T("没认出卡链接，请重新复制。","Link not recognised — please copy it again."," ");return}
   $("#rb").disabled=true;$("#rm").textContent="";
   try{const s=await getDoc(doc(db,"members",t));if(!s.exists())throw 0;tok=t;put("dd-member",t);history.replaceState(null,"","?c="+t);card(false)}
-  catch(e){$("#rb").disabled=false;$("#rm").textContent="没找到这张卡，请重新复制链接，或到收银台找回。Card not found — copy the link again or ask at the till."}};
+  catch(e){$("#rb").disabled=false;$("#rm").textContent=T("没找到这张卡，请重新复制链接，或到收银台找回。","Card not found — copy the link again or ask at the till."," ")}};
 }
 
 let unsub=[];
@@ -101,32 +110,32 @@ function card(fresh){
  unsub.forEach(f=>f());unsub=[];
  if(!location.search.includes("c="))history.replaceState(null,"","?c="+tok);
  unsub.push(onSnapshot(doc(db,"members",tok),s=>{
-  if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join("没找到这张卡，请重新入会或到收银台找回。Card not found.");return}
+  if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join(T("没找到这张卡，请重新入会或到收银台找回。","Card not found — join again or ask at the till."," "));return}
   const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);put("dd-member-no",m.no||"");
-  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 积分卡</b><small>DONG DONG REWARDS CARD</small></div></div>
+  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>${T("東東超市 积分卡","Dong Dong Rewards Card"," ")}</b><small>${LANG==="en"?"東東超市 · HUDDERSFIELD":"DONG DONG REWARDS CARD"}</small></div></div>
   <div class="who"><b>${esc(m.name)}</b><span>${esc(m.no)}</span></div><div class="bc"><svg id="bcs"></svg><div class="qr" id="qrs"></div><p>${esc(m.no)}</p></div></div>
-  <div class="box"><div class="bal">${p}<small>分 pts</small></div>
-  <div class="worth">${can?`可抵 <b>£${can}.00</b>，结账时告诉收银员<br><span style="font-size:14px;color:var(--mute)">Worth £${can}.00 — tell the cashier at checkout</span>`:`满 100 分就能抵 £1 <span style="font-size:14px;color:var(--mute)">· 100 pts = £1 off</span>`}</div>
-  <div class="bar"><i style="width:${r}%"></i></div><div class="barl"><span>再积 ${100-r} 分多抵 £1</span><span>${r}/100</span></div>
-  <button class="btn" id="cp" type="button" style="margin-top:12px;background:var(--card);color:var(--g);border:1px solid var(--line)">📲 复制我的卡链接（放进東東 App 用）Copy my card link</button><div class="msg" id="cpm" style="color:var(--g)"></div>
-  <p class="rule">结账时出示这个条码或二维码（把屏幕调亮一点），或报手机号。每消费 £1 积 1 分。<br>Show this barcode or QR code (turn your screen brightness up), or give your mobile number at the till. 1 point per £1.</p></div>
-  <div class="box"><h2>最近记录 Recent</h2><div class="hist" id="hist"><p class="rule" style="margin:0">还没有记录 No activity yet</p></div></div>
-  ${fresh?`<div class="tip"><b>入会成功！</b>${notApp?`下一步把卡放进東東 App：<br>① 把東東 App 加到主屏幕（iPhone：Safari 分享 → 添加到主屏幕；安卓：Chrome 菜单 → 添加到主屏幕）<br>② iPhone：点上面「复制我的卡链接」，打开 App → ⭐ 积分卡 →「已经有卡了？」粘贴（安卓不用这步）<br>Next: add the Dong Dong app to your home screen. On iPhone, copy your card link above and paste it in the app.`:`卡已经在 App 里了，以后打开東東 App 点 ⭐ 积分卡就能看到。<br>Your card is saved in the app.`}</div>`:""}
+  <div class="box"><div class="bal">${p}<small>${T("分","points"," ")}</small></div>
+  <div class="worth">${can?T(`可抵 <b>£${can}.00</b>，结账时告诉收银员`,`Worth <b>£${can}.00</b> — tell the cashier at checkout`):T("满 100 分就能抵 £1","100 points = £1 off"," · ")}</div>
+  <div class="bar"><i style="width:${r}%"></i></div><div class="barl"><span>${T(`再积 ${100-r} 分多抵 £1`,`${100-r} more points to your next £1`," · ")}</span><span>${r}/100</span></div>
+  <button class="btn" id="cp" type="button" style="margin-top:12px;background:var(--card);color:var(--g);border:1px solid var(--line)">📲 ${T("复制我的卡链接（放进東東 App 用）","Copy my card link (for the Dong Dong app)"," ")}</button><div class="msg" id="cpm" style="color:var(--g)"></div>
+  <p class="rule">${T("结账时出示这个条码或二维码（把屏幕调亮一点），或报手机号。每消费 £1 积 1 分。","Show this barcode or QR code (turn your screen brightness up), or give your mobile number at the till. 1 point per £1.")}</p></div>
+  <div class="box"><h2>${T("最近记录","Recent activity"," ")}</h2><div class="hist" id="hist"><p class="rule" style="margin:0">${T("还没有记录","No activity yet"," ")}</p></div></div>
+  ${fresh?`<div class="tip"><b>${T("入会成功！","Welcome!"," ")}</b>${notApp?T(`把这张卡加到手机主屏幕，以后一点就打开：<br>iPhone：Safari 下方「分享」→「添加到主屏幕」；安卓：Chrome 右上角「⋮」→「添加到主屏幕」。`,`Add this card to your home screen so it's always one tap away:<br>iPhone: Safari Share → Add to Home Screen. Android: Chrome ⋮ → Add to Home screen.`):T("卡已经在 App 里了，以后打开東東 App 点 ⭐ 积分卡就能看到。","Your card is saved in the app.")}</div>`:""}
   <p class="foot">東東超市 Dong Dong Supermarket · <a href="/">dongdong.co.uk</a></p>`;
   try{JsBarcode("#bcs",m.no,{format:"CODE128",displayValue:false,margin:16,height:82,width:2.4,background:"#fff"})}catch(e){}
   try{const q=qrcode(0,"M");q.addData(m.no);q.make();document.getElementById("qrs").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){const z=document.getElementById("qrs");if(z)z.remove()}
   $("#cp").onclick=async()=>{const u=location.origin+"/member.html?c="+tok;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
    if(!ok){const i=document.createElement("input");i.value=u;document.body.appendChild(i);i.select();try{ok=document.execCommand("copy")}catch(e){}i.remove()}
-   $("#cpm").textContent=ok?"已复制 ✓ 打开主屏幕上的東東 App → ⭐ 积分卡 → 「已经有卡了？」→ 粘贴。Copied — open the Dong Dong app → Rewards Card → paste.":u};
+   $("#cpm").textContent=ok?T("已复制 ✓ 打开主屏幕上的東東 App → ⭐ 积分卡 →「已经有卡了？」→ 粘贴。","Copied ✓ Open the Dong Dong app → Rewards Card → Already have a card? → paste."," "):u};
   drawHist();
- },()=>{A.innerHTML=`<p class="load">网络有问题，请刷新。Network error — please refresh.</p>`}));
+ },()=>{A.innerHTML=`<p class="load">${T("网络有问题，请刷新。","Network error — please refresh."," ")}</p>`}));
  unsub.push(onSnapshot(query(collection(db,"members",tok,"tx"),orderBy("at","desc"),limit(15)),s=>{H=s.docs.map(d=>d.data());drawHist()},()=>{}));
 }
 let H=[];
 function drawHist(){const el=$("#hist");if(!el||!H.length)return;
- el.innerHTML=H.map(x=>{const plus=x.pts>0;return `<div><span>${ds(x.at)}<br><small style="color:var(--mute)">${esc(x.note||"")}</small></span><span class="p ${plus?"plus":"minus"}">${plus?"+":""}${x.pts} 分</span></div>`}).join("")}
+ el.innerHTML=H.map(x=>{const plus=x.pts>0;return `<div><span>${ds(x.at)}<br><small style="color:var(--mute)">${esc(tn(x.note))}</small></span><span class="p ${plus?"plus":"minus"}">${plus?"+":""}${x.pts} ${T("分","pts"," ")}</span></div>`}).join("")}
 
-tok?card(false):join();
+lb();tok?card(false):join();
 </script>
 <script>document.getElementById("back").onclick=function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};</script>
 </body>
