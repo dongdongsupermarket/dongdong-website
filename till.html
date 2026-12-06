@@ -31,6 +31,7 @@ input,select{font:18px inherit;padding:12px;border-radius:12px;border:1px solid 
 .note{font-size:13px;color:var(--mute)}
 h2{font-size:18px;margin:0 0 10px}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}.cats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;color:inherit}.cats button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi div{background:var(--cream);border-radius:12px;padding:10px 12px}.kpi b{display:block;font:900 26px serif;color:var(--g)}.kpi span{font-size:13px;color:var(--mute)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
 [hidden]{display:none!important}
@@ -64,7 +65,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 
 <section data-p="admin" hidden>
 <div class="box"><h2>概况</h2><div class="kpi" id="kpi"></div>
-<button class="btn ghost" id="csv" style="margin-top:12px;width:100%">导出会员名单（Excel 可打开）</button><p class="note">建议每个月导出一份存在电脑里备份。</p></div>
+<button class="btn ghost" id="csv" style="margin-top:12px;width:100%">导出会员名单（Excel 可打开）</button><button class="btn ghost" id="csv2" style="margin-top:8px;width:100%">导出积分流水（分项目，给会计对账）</button><p class="note">建议每个月导出一份存在电脑里备份。</p></div>
 <div class="box"><h2>会员</h2><input id="aq" placeholder="搜名字 / 手机 / 会员号"><div class="scroll"><table><thead><tr><th>会员号</th><th>名字</th><th>手机</th><th>积分</th><th>上次来</th></tr></thead><tbody id="tb"></tbody></table></div></div>
 <div class="box"><h2>最近流水</h2><div class="scroll"><table><thead><tr><th>时间</th><th>会员</th><th>动作</th><th>员工</th></tr></thead><tbody id="lg"></tbody></table></div></div>
 </section>
@@ -73,7 +74,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,query,orderBy,limit,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,query,orderBy,limit,serverTimestamp,increment,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -114,19 +115,24 @@ function search(){const r=find($("#q").value);$("#hits").innerHTML="";
 function pick(m){sel=m;$("#hits").innerHTML="";$("#q").value="";say("",1);drawSel();setTimeout(()=>$("#amt")&&$("#amt").focus(),50)}
 $("#qb").onclick=search;$("#q").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();search()}};
 
+/* 项目：购物 / 寄存 / 国际转运 / 接送机 都能积分和抵扣；快递运费不积分（店主 06/12 定） */
+const CATS=[["shop","🛒 购物","店里或网上买东西（网单按实际收到的钱积分）"],["store","🧳 寄存","寄存费可以积分，也可以用积分抵"],["fwd","✈️ 国际转运","转运费可以积分，也可以用积分抵"],["air","🚗 接送机","接送机费可以积分，也可以用积分抵"],["post","📦 快递运费","快递运费不积分；商品部分请选「购物」"]];
+let curCat="shop";const catName=()=>CATS.find(c=>c[0]===curCat)[1].replace(/^\S+\s/,"");
 function drawSel(){
  if(!sel){$("#sel").innerHTML="";return}
  const m=sel,can=Math.floor(m.points/100);
  $("#sel").innerHTML=`<div class="mem" style="margin-top:12px"><div><b>${esc(m.name)}</b><div class="note">${esc(m.no)} · 尾号 ${esc(m.phone.slice(-4))}</div></div><div class="pts">${m.points}<small>可抵 £${can}</small></div></div>
- <label for="amt">小票金额 £</label><div class="row"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例：36.80"><button class="btn" id="earn" disabled>积分</button></div>
+ <label for="cat">项目</label><div class="cats" id="cat" role="radiogroup">${CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===curCat}">${c[1]}</button>`).join("")}</div><p class="note" id="catn">${CATS.find(c=>c[0]===curCat)[2]}</p>
+ <label for="amt">金额 £</label><div class="row"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例：36.80"><button class="btn" id="earn" disabled>积分</button></div>
  <label for="use">用积分抵扣</label><div class="row"><select id="use">${can?[...Array(can)].map((_,i)=>`<option value="${i+1}">${(i+1)*100} 分 = £${i+1}</option>`).join(""):`<option value="0">不够 100 分</option>`}</select><button class="btn gold" id="red" ${can?"":"disabled"}>抵扣</button></div>
  <div class="row" style="margin-top:12px"><button class="btn ghost" id="undo" ${undoStack.length?"":"disabled"} style="flex:1">撤销上一步</button><button class="btn ghost" id="done" style="flex:1">换下一位</button></div>`;
  const a=$("#amt"),b=$("#earn");
- a.oninput=()=>{const k=Math.floor(+a.value||0);b.disabled=!k;b.textContent=k?`积 ${k} 分`:"积分"};
+ $$("#cat button").forEach(x=>x.onclick=()=>{curCat=x.dataset.c;$$("#cat button").forEach(y=>y.setAttribute("aria-pressed",y===x));$("#catn").textContent=CATS.find(c=>c[0]===curCat)[2];a.oninput()});
+ a.oninput=()=>{const k=Math.floor(+a.value||0);if(curCat==="post"){b.disabled=true;b.textContent="运费不积分";return}b.disabled=!k;b.textContent=k?`积 ${k} 分`:"积分"};
  a.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)b.click()};
- b.onclick=()=>{const amt=+a.value,k=Math.floor(amt);if(k>2000&&!confirmBig(k))return;change(m,k,`消费 £${amt.toFixed(2)}`,amt)};
- $("#red").onclick=()=>{const k=+$("#use").value;if(k)change(m,-k*100,`抵扣 £${k}.00`,0)};
- $("#undo").onclick=undo;$("#done").onclick=()=>{sel=null;drawSel();say("",1);$("#q").focus()};
+ b.onclick=()=>{const amt=+a.value,k=Math.floor(amt);if(k>2000&&!confirmBig(k))return;change(m,k,`${catName()} £${amt.toFixed(2)}`,amt)};
+ $("#red").onclick=()=>{const k=+$("#use").value;if(k)change(m,-k*100,`抵扣 £${k}.00（${catName()}）`,0)};
+ $("#undo").onclick=undo;$("#done").onclick=()=>{sel=null;curCat="shop";drawSel();say("",1);$("#q").focus()};
 }
 let bigOk=0;function confirmBig(k){if(bigOk===k){bigOk=0;return true}bigOk=k;say(`金额很大（${k} 分），确认没输错就再按一次「积分」`,0);return false}
 
@@ -137,8 +143,8 @@ async function change(m,pts,note,amt){
   const after=await runTransaction(db,async tr=>{const s=await tr.get(mref);const cur=s.data().points||0;
    if(cur+pts<0)throw new Error("积分不够");
    tr.update(mref,{points:cur+pts,last:serverTimestamp()});
-   tr.set(tref,{pts,note,amount:amt||0,at:serverTimestamp(),by:me});
-   tr.set(lref,{t:m.t,no:m.no,name:m.name,pts,note,amount:amt||0,at:serverTimestamp(),by:me,tx:tref.id});
+   tr.set(tref,{pts,note,amount:amt||0,cat:curCat,at:serverTimestamp(),by:me});
+   tr.set(lref,{t:m.t,no:m.no,name:m.name,pts,note,amount:amt||0,cat:curCat,at:serverTimestamp(),by:me,tx:tref.id});
    return cur+pts});
   undoStack.push({t:m.t,no:m.no,name:m.name,pts,note,tx:tref.id,log:lref.id});
   say(pts>0?`${m.name} 积了 ${pts} 分，现在 ${after} 分`:`已抵扣，请在收银机上减 £${-pts/100}.00。${m.name} 剩 ${after} 分`,1);
@@ -174,6 +180,10 @@ function admin(){
  $("#lg").innerHTML=L.slice(0,30).map(x=>`<tr><td>${dt(x.at)}</td><td>${esc(x.name)}</td><td>${x.pts>0?"+":""}${x.pts} · ${esc(x.note)}</td><td>${esc(x.by)}</td></tr>`).join("");
 }
 $("#aq").oninput=admin;
+$("#csv2").onclick=async()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const CN={shop:"购物",store:"寄存",fwd:"国际转运",air:"接送机",post:"快递运费"};
+ let rows;try{rows=(await getDocs(query(collection(db,"log"),orderBy("at","desc")))).docs.map(d=>d.data())}catch(e){say("导出失败："+(e.code||e.message),0);return}
+ const csv="\ufeff"+[["时间","会员号","名字","项目","金额£","积分变化(+积/-抵)","抵扣£","说明","操作人"].map(q).join(","),...rows.map(x=>[dt(x.at),x.no,x.name,CN[x.cat]||"购物",x.amount||"",x.pts,x.pts<0&&!/^撤销/.test(x.note||"")?(-x.pts/100).toFixed(2):"",x.note,x.by].map(q).join(","))].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`东东积分流水_${ds(new Date()).replace(/\//g,"-")}.csv`;a.click()};
 $("#csv").onclick=()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
  const csv="﻿"+[["会员号","名字","手机","积分","入会日期","上次来"].map(q).join(","),...M.map(m=>[m.no,m.name,"'"+m.phone,m.points,ds(m.created),ds(m.last)].map(q).join(","))].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`东东会员_${ds(new Date()).replace(/\//g,"-")}.csv`;a.click()};
