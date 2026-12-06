@@ -4699,7 +4699,7 @@ const mobile=matchMedia("(pointer:coarse)").matches;
 const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 /* 试用开关：钥匙装好、店主试过之前，只有带 ?apptest 打开的手机能看到 */
 if(location.search.includes("apptest"))ls.set("dd-apptest","1");
-const ON=ls.get("dd-apptest")==="1";
+const ON=ls.get("dd-apptest")==="1"||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 let reg=null,deferred=null;
 if(ON&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/firebase-messaging-sw.js").then(r=>{reg=r}).catch(()=>{});
 addEventListener("beforeinstallprompt",e=>{if(!ON)return;e.preventDefault();deferred=e;foot()});
