@@ -122,6 +122,18 @@ const CATS=[["shop","🛒 购物","店里或网上买东西（网单按实际收
 let curCat="shop";
 /* 积分抵扣条码：SamTouch 里「积分抵扣 Points discount」商品（-£1.00）的条码。小德子建好后填这里；空着就只提示手动减钱 */
 const PTS_CODE="2000000002620";const catName=()=>CATS.find(c=>c[0]===curCat)[1].replace(/^\S+\s/,"");
+/* 找回卡：给客人扫二维码（打开自己的会员卡），或复制链接发 WhatsApp */
+const loadQR=()=>window.qrcode?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement("script");x.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+async function showRecover(m){if(!m)return;const u="https://dongdong.co.uk/member.html?c="+m.t;
+ const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#000d;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
+ o.innerHTML=`<div style="background:#fff;border-radius:18px;padding:18px;max-width:380px;width:100%;text-align:center;color:#17281e"><b style="font-size:18px">${esc(m.name)} 的会员卡</b><div class="note">${esc(m.no)}</div>
+ <div id="rq" style="width:230px;height:230px;margin:12px auto"></div>
+ <p style="margin:0 0 10px;font-size:14px;line-height:1.5">请客人用手机相机扫这个码，打开就是他自己的卡。<br>iPhone 已装東東 App 的：打开后点「复制我的卡链接」，再到 App 的积分卡页「已经有卡了？」粘贴。</p>
+ <button class="btn" id="rcp" style="width:100%">复制链接（发给客人 WhatsApp / 短信）</button><div class="note" id="rcm" style="min-height:1.2em"></div>
+ <button class="btn ghost" id="rcx" style="width:100%;margin-top:6px">关闭</button></div>`;
+ document.body.appendChild(o);o.querySelector("#rcx").onclick=()=>o.remove();
+ o.querySelector("#rcp").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}o.querySelector("#rcm").textContent=ok?"已复制，可以粘贴到 WhatsApp 发给客人 ✓":u};
+ try{await loadQR();const q=qrcode(0,"M");q.addData(u);q.make();o.querySelector("#rq").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){o.querySelector("#rq").innerHTML='<p class="note">二维码没加载上，请用「复制链接」发给客人</p>'}}
 function drawSel(){
  if(!sel){$("#sel").innerHTML="";return}
  const m=sel,can=Math.floor(m.points/100);
@@ -129,14 +141,16 @@ function drawSel(){
  <label for="cat">项目</label><div class="cats" id="cat" role="radiogroup">${CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===curCat}">${c[1]}</button>`).join("")}</div><p class="note" id="catn">${CATS.find(c=>c[0]===curCat)[2]}</p>
  <label for="amt">金额 £</label><div class="row"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例：36.80"><button class="btn" id="earn" disabled>积分</button></div>
  <label for="use">用积分抵扣</label><div class="row"><select id="use">${can?[...Array(can)].map((_,i)=>`<option value="${i+1}">${(i+1)*100} 分 = £${i+1}</option>`).join(""):`<option value="0">不够 100 分</option>`}</select><button class="btn gold" id="red" ${can?"":"disabled"}>抵扣</button></div>
- <div class="row" style="margin-top:12px"><button class="btn ghost" id="undo" ${undoStack.length?"":"disabled"} style="flex:1">撤销上一步</button><button class="btn ghost" id="done" style="flex:1">换下一位</button></div>`;
+ <div class="row" style="margin-top:12px"><button class="btn ghost" id="undo" ${undoStack.length?"":"disabled"} style="flex:1">撤销上一步</button><button class="btn ghost" id="done" style="flex:1">换下一位</button></div>
+ <button class="btn ghost" id="rcv" type="button" style="width:100%;margin-top:10px">📲 帮客人找回卡（客人扫码 / 发链接）</button>`;
  const a=$("#amt"),b=$("#earn");
  $$("#cat button").forEach(x=>x.onclick=()=>{curCat=x.dataset.c;$$("#cat button").forEach(y=>y.setAttribute("aria-pressed",y===x));$("#catn").textContent=CATS.find(c=>c[0]===curCat)[2];a.oninput()});
  a.oninput=()=>{const k=Math.floor(+a.value||0);if(curCat==="post"){b.disabled=true;b.textContent="运费不积分";return}b.disabled=!k;b.textContent=k?`积 ${k} 分`:"积分"};
  a.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)b.click()};
  b.onclick=()=>{const amt=+a.value,k=Math.floor(amt);if(k>2000&&!confirmBig(k))return;change(m,k,`${catName()} £${amt.toFixed(2)}`,amt)};
  $("#red").onclick=()=>{const k=+$("#use").value;if(k)change(m,-k*100,`抵扣 £${k}.00（${catName()}）`,0)};
- $("#undo").onclick=undo;$("#done").onclick=()=>{sel=null;curCat="shop";drawSel();say("",1);$("#q").focus()};
+ $("#undo").onclick=undo;$("#rcv").onclick=()=>showRecover(sel);
+ $("#done").onclick=()=>{sel=null;curCat="shop";drawSel();say("",1);$("#q").focus()};
 }
 let bigOk=0;function confirmBig(k){if(bigOk===k){bigOk=0;return true}bigOk=k;say(`金额很大（${k} 分），确认没输错就再按一次「积分」`,0);return false}
 

@@ -55,6 +55,7 @@ const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDo
 const db=getFirestore(app);
 const $=s=>document.querySelector(s),A=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const notApp=!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&!navigator.standalone;
 const AB="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>AB[x%32]).join("")};
 const normPhone=s=>{let d=String(s).replace(/\D/g,"");if(d.startsWith("44")&&d.length===12)d="0"+d.slice(2);if(d.length===10&&d[0]==="7")d="0"+d;return d};
@@ -65,12 +66,13 @@ let tok=new URLSearchParams(location.search).get("c")||get("dd-member");
 function join(msg=""){
  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 会员积分</b><small>DONG DONG REWARDS CARD</small></div></div>
  <p style="margin:14px 0 0">每消费 £1 积 1 分，满 100 分抵 £1。<br><span style="opacity:.85;font-size:14px">Earn 1 point per £1 · 100 points = £1 off</span></p></div>
+ ${notApp?`<div class="tip" style="margin-top:14px;background:#fff6d6;border-color:#e8c34a"><b>📲 建议先装東東 App 再办卡</b>，卡放在 App 里，以后一点就打开、不会丢。<a href="help.html#app">怎么装 How to install</a><br><span style="font-size:14px">Tip: add the Dong Dong app to your home screen first, then join from inside the app so your card is always there.</span></div>`:""}
  <form class="box" id="jf"><h2>30 秒入会 · Join in 30 seconds</h2>
  <label for="jn">名字 Name</label><input id="jn" required maxlength="40" autocomplete="name" placeholder="例：李明 / Li Ming">
  <label for="jp">手机号 Mobile</label><input id="jp" required inputmode="tel" autocomplete="tel" placeholder="07…">
  <div class="chk"><input type="checkbox" id="jc" required><label for="jc" style="margin:0">我同意東東超市保存我的名字和手机号，只用于会员积分和店里通知；可随时联系店里删除。<br>I agree Dong Dong may keep my name and mobile number for rewards and shop updates only. I can ask for them to be deleted at any time.</label></div>
  <button class="btn" id="jb">入会 Join</button><div class="msg bad" id="jm">${esc(msg)}</div>
- <div class="tip">已经是会员、换了手机？到收银台报手机号，员工帮你找回卡。<br>Already a member on a new phone? Ask at the till.</div></form>
+ <div class="tip">已经是会员、换了手机或卡不见了？到收银台报手机号，员工给你扫码找回；不在店里可以 WhatsApp 联系我们发链接。积分都在，不会丢。<br>Already a member but lost your card? Give your mobile number at the till and we'll bring it back — or message us on WhatsApp. Your points are safe.</div></form>
  <div class="box" id="rf"><h2>已经有卡了？Already have a card?</h2>
  <p class="rule" style="margin:0 0 8px">在 Safari / 浏览器里办过卡，想放进主屏幕的東東 App：先在浏览器里打开你的卡，点「复制我的卡链接」，再回到这里粘贴。<br>Joined in Safari/your browser? Open your card there, tap "Copy my card link", then paste it here.</p>
  <input id="rl" placeholder="粘贴卡链接 Paste card link" autocomplete="off"><button class="btn" id="rb" type="button" style="margin-top:8px">放进 App Add card</button><div class="msg bad" id="rm"></div></div>
@@ -105,7 +107,7 @@ function card(fresh){
   <button class="btn" id="cp" type="button" style="margin-top:12px;background:var(--card);color:var(--g);border:1px solid var(--line)">📲 复制我的卡链接（放进東東 App 用）Copy my card link</button><div class="msg" id="cpm" style="color:var(--g)"></div>
   <p class="rule">结账时出示这个条码或二维码（把屏幕调亮一点），或报手机号。每消费 £1 积 1 分。<br>Show this barcode or QR code (turn your screen brightness up), or give your mobile number at the till. 1 point per £1.</p></div>
   <div class="box"><h2>最近记录 Recent</h2><div class="hist" id="hist"><p class="rule" style="margin:0">还没有记录 No activity yet</p></div></div>
-  ${fresh?`<div class="tip"><b>入会成功！</b>把这个页面加到手机主屏幕，下次一点就打开。<br>iPhone：Safari 分享 → 添加到主屏幕；安卓：Chrome 菜单 → 添加到主屏幕。<br>Add this page to your home screen to open it quickly.</div>`:""}
+  ${fresh?`<div class="tip"><b>入会成功！</b>${notApp?`下一步把卡放进東東 App：<br>① 把東東 App 加到主屏幕（iPhone：Safari 分享 → 添加到主屏幕；安卓：Chrome 菜单 → 添加到主屏幕）<br>② iPhone：点上面「复制我的卡链接」，打开 App → ⭐ 积分卡 →「已经有卡了？」粘贴（安卓不用这步）<br>Next: add the Dong Dong app to your home screen. On iPhone, copy your card link above and paste it in the app.`:`卡已经在 App 里了，以后打开東東 App 点 ⭐ 积分卡就能看到。<br>Your card is saved in the app.`}</div>`:""}
   <p class="foot">東東超市 Dong Dong Supermarket · <a href="/">dongdong.co.uk</a></p>`;
   try{JsBarcode("#bcs",m.no,{format:"CODE128",displayValue:false,margin:16,height:82,width:2.4,background:"#fff"})}catch(e){}
   try{const q=qrcode(0,"M");q.addData(m.no);q.make();document.getElementById("qrs").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){const z=document.getElementById("qrs");if(z)z.remove()}
