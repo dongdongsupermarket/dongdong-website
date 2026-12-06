@@ -112,7 +112,7 @@ function search(){const r=find($("#q").value);$("#hits").innerHTML="";
  $("#hits").innerHTML=r.slice(0,20).map(m=>`<div data-t="${m.t}"><span><b>${esc(m.name)}</b> <span class="note">${esc(m.no)}</span></span><span>${esc(m.phone.slice(-4))} · ${m.points} 分</span></div>`).join("");
  $$("#hits div").forEach(d=>d.onclick=()=>pick(M.find(m=>m.t===d.dataset.t)));
 }
-function pick(m){sel=m;$("#hits").innerHTML="";$("#q").value="";say("",1);drawSel();setTimeout(()=>$("#amt")&&$("#amt").focus(),50)}
+function pick(m){sel=m;curCat="shop";$("#hits").innerHTML="";$("#q").value="";say("",1);drawSel();setTimeout(()=>$("#amt")&&$("#amt").focus(),50)}
 $("#qb").onclick=search;$("#q").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();search()}};
 
 /* 项目：购物 / 寄存 / 国际转运 / 接送机 都能积分和抵扣；快递运费不积分（店主 06/12 定） */
