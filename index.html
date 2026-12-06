@@ -4718,6 +4718,8 @@ async function install(){if(deferred){deferred.prompt();const r=await deferred.u
  alert0(B("请在浏览器菜单里选「添加到主屏幕」或「安装应用」。","Use your browser menu: “Add to Home screen” or “Install app”."))}
 function alert0(h){const t=document.createElement("div");t.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:9200;max-width:420px;margin:0 auto;background:#17281e;color:#f7f1df;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)";t.innerHTML=h;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
 
+/* 通知用什么语言：客人在网站上自己选过就按他选的（中文/English/中英），没选过按手机语言 */
+function pushLang(){const pick=ls.get("dd-lang");if(pick==="zh"||pick==="en"||pick==="both")return pick;return /^zh/i.test(navigator.language||"")?"zh":"en"}
 async function enablePush(){
  if(isIOS&&!standalone()){iosSheet(true);return}
  if(!pushOK){alert0(B("这个浏览器收不了通知，请用 Chrome 或 Safari 打开。","This browser can’t receive alerts. Please use Chrome or Safari."));return}
@@ -4727,7 +4729,7 @@ async function enablePush(){
  try{const r=reg||await navigator.serviceWorker.ready;
   const {initializeApp}=await import(FB+"firebase-app.js");const {getMessaging,getToken}=await import(FB+"firebase-messaging.js");
   const app=initializeApp(CFG,"ddpush");const tok=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:r});
-  if(tok){ls.set("dd-push","1");try{const {getFirestore,doc,setDoc,serverTimestamp}=await import(FB+"firebase-firestore.js");await setDoc(doc(getFirestore(app),"push",tok),{at:serverTimestamp(),lang:(document.documentElement.dataset.lang||"both")})}catch(e){}
+  if(tok){ls.set("dd-push","1");try{const {getFirestore,doc,setDoc,serverTimestamp}=await import(FB+"firebase-firestore.js");await setDoc(doc(getFirestore(app),"push",tok),{at:serverTimestamp(),lang:pushLang()})}catch(e){}
    hideBar();foot();alert0(B("✓ 已开启。有新货、特价、新菜会通知你。","✓ Alerts on. We’ll let you know about restocks, offers and new recipes."))}
  }catch(e){alert0(B("没开成，请稍后再试。","Couldn’t turn on alerts. Please try again later."))}}
 
