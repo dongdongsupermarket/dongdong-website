@@ -2291,7 +2291,7 @@ const PRODUCTS_RAW=[
  {"c": "veg", "zh": "韭菜", "en": "Garlic Chives", "spec": "200g", "price": 2.85, "unit": "/包 bag", "arr": "23/11/2026", "img": "img/nw_veg_chive.jpg"},
  {"c": "veg", "zh": "贝贝南瓜", "en": "Baby Kabocha Squash (Beibei Pumpkin)", "price": 2.49, "unit": "/个 each", "img": "img/hd2_beibei_pumpkin.jpg", "kw": "南瓜 小南瓜 板栗南瓜 pumpkin kabocha squash", "arr": "01/12/2026"},
  {"c": "veg", "zh": "贝贝南瓜 3个装", "en": "Baby Kabocha Squash (Beibei Pumpkin) 3 Pack", "spec": "3个 3 pcs", "price": 6.49, "unit": "/袋 bag", "img": "img/hd4_beibei_pumpkin_3pack.jpg", "arr": "02/12/2026", "kw": "贝贝南瓜 南瓜 小南瓜 板栗南瓜 3个装 网袋 baby pumpkin kabocha squash"},
- {"c": "veg", "zh": "圣罗勒（打抛叶）", "en": "Holy Basil", "spec": "100g", "arr": "24/11/2026", "price": 2.99, "unit": "/包 pack", "img": "img/hd2_holy_basil.jpg", "kw": "holy basil 打抛 打拋 罗勒 kaprao gaprao"},
+ {"c": "veg", "zh": "圣罗勒（打抛叶）", "en": "Holy Basil", "spec": "100g", "oos": true, "arr": "24/11/2026", "price": 2.99, "unit": "/包 pack", "img": "img/hd2_holy_basil.jpg", "kw": "holy basil 打抛 打拋 罗勒 kaprao gaprao"},
  {"c": "veg", "zh": "九层塔", "en": "Thai Sweet Basil", "spec": "100g", "oos": true, "arr": "24/11/2026", "price": 2.99, "unit": "/包 pack", "img": "img/hd2_thai_basil.jpg", "kw": "sweet basil thai basil 甜罗勒 罗勒 horapa"},
  {"c": "veg", "zh": "芋头", "en": "Eddoes (Taro)", "price": 2.95, "unit": "/kg", "kg": true, "img": "img/hd2_taro.jpg", "kw": "芋头 芋艿 芋仔 小芋头 taro eddoes eddo dasheen 香芋"},
  {"c": "veg", "zh": "南姜", "en": "Galangal", "spec": "100g", "arr": "24/11/2026", "price": 1.89, "unit": "/盒 box", "img": "img/hd2_galangal.jpg", "kw": "南姜 嘎啷 galangal 良姜 冬阴功"},
@@ -3000,7 +3000,7 @@ function startArr(){clearInterval(atimer);if(reduce)return;atimer=setInterval(()
 ["mouseleave","focusout"].forEach(ev=>$("arrivals").addEventListener(ev,()=>apaused=false));
 $("arrivals").addEventListener("touchend",()=>setTimeout(()=>apaused=false,4000),{passive:true});
 $("arrivals").addEventListener("click",e=>{const ag=e.target.closest("[data-ag]");if(ag){const cz=(CATS.find(c=>c.id===ag.dataset.ag)||{}).z;zone=liveZones.some(z=>z.id===cz)?cz:"arr";expanded=zone;cat="all";q="";$("q").value="";openGroups.add(ag.dataset.ag);renderZones();render();
-    setTimeout(()=>{const el=document.getElementById("grp-"+ag.dataset.ag);if(el)el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});},50);return;}
+    jumpGroup(ag.dataset.ag);return;}
   const b=e.target.closest("[data-go]");if(!b)return;const g="arr";
   if(liveZones.some(z=>z.id===g)){zone=g;expanded=g;cat="all";q="";$("q").value="";renderZones();render();}
   document.getElementById("products").scrollIntoView({behavior:reduce?"auto":"smooth"});});
@@ -4308,9 +4308,24 @@ function allCatsHTML(){
       return `<div class="cazone"><button type="button" data-gz="${z.id}">${thumb(z)}<span class="nm"><b>${ZO(z.zh,z.en)}</b><small>${z.en} · ${n}</small></span><span class="go">${B("全部","All")} ›</span></button>${subs.length>1?`<div class="casubs">${subs.map(c=>`<button type="button" data-gz="${z.id}" data-gc="${c.id}">${ZO(c.zh,c.en)}</button>`).join("")}</div>`:""}</div>`;}).join("");}
 function openAllCats(){$("caBody").innerHTML=allCatsHTML();$("catall").hidden=false;$("caBody").scrollTop=0;}
 $("caClose").addEventListener("click",()=>{$("catall").hidden=true;});
+/* 跳到某个小类（没给小类就跳到商品区开头）。06/12 修：
+   1) 小类标题要停在顶部固定栏的下面，不能被挡住；
+   2) 手机上页面还在排版、图片还在加载时，一次滚动可能落点不准，所以 0.7 秒内多对几次位置；客人自己一动手就停，不跟客人抢。 */
+function jumpGroup(c){
+  const bar=()=>{const t=document.querySelector(".pv-tabs");return (t?t.offsetHeight:0)+10};
+  const tgt=()=>{if(c){const g=document.getElementById("grp-"+c);if(g)return g}const cs=$("cats");return (cs&&cs.children.length&&cs.offsetHeight)?cs:(document.getElementById("grid")||document.getElementById("products"))};
+  let n=0,stop=false;const off=()=>{stop=true};["touchstart","wheel","keydown","mousedown"].forEach(ev=>addEventListener(ev,off,{once:true,passive:true,capture:true}));
+  const fix=()=>{if(stop)return;const t=tgt();if(!t)return;const d=t.getBoundingClientRect().top-bar();if(Math.abs(d)>3)window.scrollBy(0,d);if(++n<10)setTimeout(fix,70)};
+  requestAnimationFrame(()=>requestAnimationFrame(fix));
+  /* 顶部分区栏滑到当前分区，客人看得到自己在哪个区 */
+  try{const on=document.querySelector('#zones button[aria-pressed="true"]'),zb=$("zones");if(on&&zb&&zb.scrollWidth>zb.clientWidth)zb.scrollLeft+=on.getBoundingClientRect().left-zb.getBoundingClientRect().left-(zb.clientWidth-on.offsetWidth)/2}catch(e){}}
 $("caBody").addEventListener("click",e=>{const b=e.target.closest("[data-gz]");if(!b)return;const z=b.dataset.gz,c=b.dataset.gc;
+  /* 06/12 修「点了糖盐却跳回酱油」：以前关掉「全部分类」是靠浏览器后退一步，后退时手机会把页面滚回打开前的位置；
+     在同一个分区里选小类（比如在调料干货区点糖盐）时，这个「滚回去」有时比「跳到小类」晚到，页面就回到原来的地方（最上面的酱油·生抽）。
+     现在选了分类就把这条浏览记录原地改成普通记录，不再后退。 */
+  try{const s0=history.state;if(s0&&s0.ov==="catall"){const r=Object.assign({},s0);delete r.ov;history.replaceState(r,"")}}catch(err){}
   $("catall").hidden=true;clearSearch();zone=z;expanded=z;cat="all";openGroups.clear();if(c)openGroups.add(c);renderZones();render();
-  setTimeout(()=>{const t=(c&&document.getElementById("grp-"+c))||document.getElementById("products");if(t)t.scrollIntoView({block:"start"});},30);});
+  jumpGroup(c);});
 addEventListener("DOMContentLoaded",()=>{const z=$("zones");if(!z||$("allcatBtn"))return;const host=z.closest(".pv-zw")||z;
   const row=document.createElement("div");row.className="carow";host.before(row);
   const b=document.createElement("button");b.type="button";b.id="allcatBtn";b.className="allcat-btn";b.setAttribute("aria-haspopup","dialog");
