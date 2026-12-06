@@ -6,7 +6,10 @@
 <title>東東会员积分 · Dong Dong Rewards Card</title>
 <meta name="theme-color" content="#1f4d37">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="東東积分卡">
 <meta name="robots" content="noindex">
 <style>
 :root{--g:#1f4d37;--g2:#17281e;--gold:#d6b25e;--cream:#f7f1e3;--card:#fffdf7;--ink:#17281e;--mute:#5d6b61;--line:#e3dac3;--red:#c0262d}
@@ -94,6 +97,7 @@ function join(msg=""){
 
 let unsub=[];
 function card(fresh){
+ try{if(tok&&new URLSearchParams(location.search).get("c")!==tok)history.replaceState(null,"","?c="+tok)}catch(e){}
  unsub.forEach(f=>f());unsub=[];
  if(!location.search.includes("c="))history.replaceState(null,"","?c="+tok);
  unsub.push(onSnapshot(doc(db,"members",tok),s=>{
