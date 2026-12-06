@@ -3,6 +3,11 @@
  "short_name": "東東超市",
  "start_url": "/",
  "display": "standalone",
+ "id": "/",
+ "scope": "/",
+ "lang": "zh",
+ "orientation": "portrait",
+ "description": "東東超市 Dong Dong Supermarket · Huddersfield 亚洲超市：网上下单、到店自取或送货",
  "background_color": "#1d4a35",
  "theme_color": "#1d4a35",
  "icons": [

@@ -4491,5 +4491,86 @@ document.querySelectorAll('.contact [data-wxid]').forEach(b=>{b.removeAttribute(
   if(document.readyState==="complete")arm();else window.addEventListener("load",arm);
 })();</script>
 
+<!-- dd-app: 東東 App（店主 06/12 要的）：可以安装到手机桌面 + 到货/特价推送通知。
+     不缓存页面和价格。推送用 Firebase 项目 dongdong-members；VAPID 是公开钥匙不是密码。 -->
+<style>
+#ddapp{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8500;max-width:440px;margin:0 auto;background:var(--surface,#fffdf7);color:var(--ink,#1c2a22);border:1px solid var(--line,#e2dccb);border-radius:18px;box-shadow:0 10px 36px rgba(0,0,0,.22);padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#ddapp.on{transform:none}
+#ddapp img{width:46px;height:46px;border-radius:12px;flex:0 0 auto}
+#ddapp .t{flex:1;min-width:0;font-size:14px;line-height:1.35}#ddapp .t b{display:block;font-size:15px;color:var(--green,#1f4d37)}#ddapp .t .le{display:block;font-size:12px;color:var(--muted,#6b746d)}
+#ddapp .go{flex:0 0 auto;border:0;border-radius:12px;background:var(--green,#1f4d37);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 14px;cursor:pointer;white-space:nowrap}
+#ddapp .x{position:absolute;top:-10px;right:-6px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line,#e2dccb);background:var(--surface,#fffdf7);color:var(--muted,#6b746d);font-size:16px;line-height:24px;cursor:pointer}
+#ddios{position:fixed;inset:0;z-index:9100;background:rgba(12,22,16,.5);display:flex;align-items:flex-end;justify-content:center}
+#ddios .s{width:100%;max-width:420px;background:var(--surface,#fffdf7);color:var(--ink,#1c2a22);border-radius:22px 22px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+#ddios h3{margin:0 0 4px;font-family:var(--cn-display);color:var(--green,#1f4d37);font-size:21px}#ddios ol{margin:12px 0 0;padding-left:22px;line-height:1.9;font-size:15px}#ddios svg{width:20px;height:20px;vertical-align:-4px;margin:0 2px}#ddios .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#e2dccb);background:transparent;font-size:18px;cursor:pointer}
+#ddios .note{margin:12px 0 0;font-size:13px;color:var(--muted,#6b746d)}
+.ddappf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.ddappf button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.ddappf small{opacity:.8}
+</style>
+<script type="module">
+const VAPID="__VAPID__";
+const CFG={apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"};
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const B=(zh,en)=>`<span class="lz">${zh}</span> <span class="le">${en}</span>`;
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const mobile=matchMedia("(pointer:coarse)").matches;
+const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+/* 试用开关：钥匙装好、店主试过之前，只有带 ?apptest 打开的手机能看到 */
+if(location.search.includes("apptest"))ls.set("dd-apptest","1");
+const ON=ls.get("dd-apptest")==="1";
+let reg=null,deferred=null;
+if(ON&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/firebase-messaging-sw.js").then(r=>{reg=r}).catch(()=>{});
+addEventListener("beforeinstallprompt",e=>{if(!ON)return;e.preventDefault();deferred=e;foot()});
+addEventListener("appinstalled",()=>{ls.set("dd-app-inst","1");hideBar();setTimeout(()=>offerPush(true),1500)});
+
+function iosSheet(forPush){const w=document.createElement("div");w.id="ddios";
+ const share='<svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+ w.innerHTML=`<div class="s" role="dialog" aria-modal="true"><button class="x" aria-label="关闭 Close">×</button><h3>${B("安装東東 App","Install the Dong Dong app")}</h3>
+ ${forPush?`<p class="note" style="margin-top:4px">${B("iPhone 要先把東東加到主屏幕，才能收到到货和特价通知。","On iPhone, add Dong Dong to your Home Screen first to get restock and offer alerts.")}</p>`:""}
+ <ol><li>${B(`点 Safari 下面的「分享」${share}`,`Tap Share ${share} in Safari`)}</li><li>${B("往下滑，点「添加到主屏幕」","Scroll down and tap “Add to Home Screen”")}</li><li>${B("点右上角「添加」","Tap “Add”")}</li><li>${B("从桌面的東東图标打开，再点「开启通知」","Open Dong Dong from your Home Screen, then tap “Turn on alerts”")}</li></ol>
+ <p class="note">${B("在微信里打开的，请先点右上角「…」→「在浏览器打开」。","Opened inside WeChat? Tap “…” → “Open in browser” first.")}</p></div>`;
+ document.body.appendChild(w);w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".x"))w.remove()})}
+
+async function install(){if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>({}));deferred=null;if(r&&r.outcome==="accepted")ls.set("dd-app-inst","1");hideBar();return}
+ if(isIOS){iosSheet(false);return}
+ alert0(B("请在浏览器菜单里选「添加到主屏幕」或「安装应用」。","Use your browser menu: “Add to Home screen” or “Install app”."))}
+function alert0(h){const t=document.createElement("div");t.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:9200;max-width:420px;margin:0 auto;background:#17281e;color:#f7f1df;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.25)";t.innerHTML=h;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
+
+async function enablePush(){
+ if(isIOS&&!standalone()){iosSheet(true);return}
+ if(!pushOK){alert0(B("这个浏览器收不了通知，请用 Chrome 或 Safari 打开。","This browser can’t receive alerts. Please use Chrome or Safari."));return}
+ if(VAPID.startsWith("__")){alert0(B("通知功能马上开放。","Alerts are coming soon."));return}
+ const p=await Notification.requestPermission().catch(()=>"denied");
+ if(p!=="granted"){alert0(B("没开成：请在手机设置里允许東東发通知。","Not turned on. Please allow notifications for Dong Dong in your phone settings."));return}
+ try{const r=reg||await navigator.serviceWorker.ready;
+  const {initializeApp}=await import(FB+"firebase-app.js");const {getMessaging,getToken}=await import(FB+"firebase-messaging.js");
+  const app=initializeApp(CFG,"ddpush");const tok=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:r});
+  if(tok){ls.set("dd-push","1");try{const {getFirestore,doc,setDoc,serverTimestamp}=await import(FB+"firebase-firestore.js");await setDoc(doc(getFirestore(app),"push",tok),{at:serverTimestamp(),lang:(document.documentElement.dataset.lang||"both")})}catch(e){}
+   hideBar();foot();alert0(B("✓ 已开启。有新货、特价、新菜会通知你。","✓ Alerts on. We’ll let you know about restocks, offers and new recipes."))}
+ }catch(e){alert0(B("没开成，请稍后再试。","Couldn’t turn on alerts. Please try again later."))}}
+
+let bar=null;function hideBar(){if(bar){bar.classList.remove("on");setTimeout(()=>{bar&&bar.remove();bar=null},400)}}
+function showBar(kind){if(bar||document.getElementById("ddkp"))return false;bar=document.createElement("div");bar.id="ddapp";
+ bar.innerHTML=kind==="push"?`<img src="icon-192.png?v=2" alt=""><div class="t"><b>${B("开启到货 / 特价通知","Turn on alerts")}</b>${B("新货、特价、东东厨房上新，第一时间知道","Restocks, offers and new recipes")}</div><button class="go">${B("开启","Turn on")}</button><button class="x" aria-label="关闭 Close">×</button>`
+  :`<img src="icon-192.png?v=2" alt=""><div class="t"><b>${B("安装東東 App","Get the Dong Dong app")}</b>${B("一点就打开，下单更快，还能收到货通知","One tap to shop, plus restock alerts")}</div><button class="go">${B("安装","Install")}</button><button class="x" aria-label="关闭 Close">×</button>`;
+ document.body.appendChild(bar);requestAnimationFrame(()=>requestAnimationFrame(()=>bar&&bar.classList.add("on")));
+ bar.querySelector(".go").onclick=()=>kind==="push"?enablePush():install();
+ bar.querySelector(".x").onclick=()=>{ls.set("dd-app-x-"+kind,String(Date.now()));hideBar()};return true}
+const recently=k=>{const t=+ls.get("dd-app-x-"+k)||0;return Date.now()-t<7*864e5};
+function offerPush(force){if(!pushOK||VAPID.startsWith("__")||ls.get("dd-push")||Notification.permission!=="default")return;if(!force&&recently("push"))return;showBar("push")}
+function offerInstall(){if(standalone()||!mobile||ls.get("dd-app-inst")||recently("install"))return;const n=+ls.get("dd-app-n")||0;if(n>=3)return;if(showBar("install"))ls.set("dd-app-n",String(n+1))}
+function tick(tries){if(document.getElementById("ddkp")){if(tries<90)setTimeout(()=>tick(tries+1),2000);return}
+ if(standalone())offerPush(false);else offerInstall()}
+if(ON)setTimeout(()=>tick(0),6000);
+
+/* 页脚：随时可以装 App / 开通知 */
+function foot(){const f=document.querySelector("footer .wrap");if(!f)return;let el=document.getElementById("ddappf");if(!el){el=document.createElement("div");el.id="ddappf";el.className="ddappf";f.insertBefore(el,f.children[2]||null)}
+ const inst=standalone()?"":`<button type="button" data-ddapp="i">📲 ${B("安装東東 App","Install app")}</button>`;
+ const pu=ls.get("dd-push")?`<small>🔔 ${B("通知已开启","Alerts on")}</small>`:(VAPID.startsWith("__")?"":`<button type="button" data-ddapp="p">🔔 ${B("开启到货 / 特价通知","Turn on alerts")}</button>`);
+ el.innerHTML=inst+pu;el.querySelectorAll("[data-ddapp]").forEach(b=>b.onclick=()=>b.dataset.ddapp==="i"?install():enablePush())}
+if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",foot);else foot();}
+</script>
+
 </body>
 </html>
