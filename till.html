@@ -25,6 +25,7 @@ input,select{font:18px inherit;padding:12px;border-radius:12px;border:1px solid 
 .btn:disabled{opacity:.4}
 .big{font-size:22px;padding:18px;width:100%}
 .mem{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--cream);border-radius:14px;padding:12px 14px}
+.ask{margin-top:10px;padding:12px 14px;border-radius:12px;background:#ffe27a;border:2px solid #e0b400;color:#3a2c00;font:700 16px/1.4 sans-serif}.ask small{display:block;font:500 13px sans-serif;margin-top:2px;opacity:.8}
 .mem b{font-size:20px}.pts{font:900 34px/1 serif;color:var(--red);text-align:right}.pts small{display:block;font:500 13px sans-serif;color:var(--mute);margin-top:4px}
 .list div{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .msg{min-height:26px;margin-top:10px;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
@@ -124,7 +125,7 @@ const PTS_CODE="2000000002620";const catName=()=>CATS.find(c=>c[0]===curCat)[1].
 function drawSel(){
  if(!sel){$("#sel").innerHTML="";return}
  const m=sel,can=Math.floor(m.points/100);
- $("#sel").innerHTML=`<div class="mem" style="margin-top:12px"><div><b>${esc(m.name)}</b><div class="note">${esc(m.no)} · 尾号 ${esc(m.phone.slice(-4))}</div></div><div class="pts">${m.points}<small>可抵 £${can}</small></div></div>
+ $("#sel").innerHTML=`<div class="mem" style="margin-top:12px"><div><b>${esc(m.name)}</b><div class="note">${esc(m.no)} · 尾号 ${esc(m.phone.slice(-4))}</div></div><div class="pts">${m.points}<small>可抵 £${can}</small></div></div>${can?`<div class="ask">💰 可抵 £${can}（${can*100} 分）— 问客人：「要不要用积分抵 £${can}？」<small>Ask: "Would you like to use £${can} off with your points?"</small></div>`:""}
  <label for="cat">项目</label><div class="cats" id="cat" role="radiogroup">${CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===curCat}">${c[1]}</button>`).join("")}</div><p class="note" id="catn">${CATS.find(c=>c[0]===curCat)[2]}</p>
  <label for="amt">金额 £</label><div class="row"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例：36.80"><button class="btn" id="earn" disabled>积分</button></div>
  <label for="use">用积分抵扣</label><div class="row"><select id="use">${can?[...Array(can)].map((_,i)=>`<option value="${i+1}">${(i+1)*100} 分 = £${i+1}</option>`).join(""):`<option value="0">不够 100 分</option>`}</select><button class="btn gold" id="red" ${can?"":"disabled"}>抵扣</button></div>
