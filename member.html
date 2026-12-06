@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>東東会员积分 · Dong Dong Rewards</title>
+<title>東東会员积分 · Dong Dong Rewards Card</title>
 <meta name="theme-color" content="#1f4d37">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -59,7 +59,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v
 let tok=new URLSearchParams(location.search).get("c")||get("dd-member");
 
 function join(msg=""){
- A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 会员积分</b><small>DONG DONG REWARDS</small></div></div>
+ A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 会员积分</b><small>DONG DONG REWARDS CARD</small></div></div>
  <p style="margin:14px 0 0">每消费 £1 积 1 分，满 100 分抵 £1。<br><span style="opacity:.85;font-size:14px">Earn 1 point per £1 · 100 points = £1 off</span></p></div>
  <form class="box" id="jf"><h2>30 秒入会 · Join in 30 seconds</h2>
  <label for="jn">名字 Name</label><input id="jn" required maxlength="40" autocomplete="name" placeholder="例：李明 / Li Ming">
@@ -85,7 +85,7 @@ function card(fresh){
  unsub.push(onSnapshot(doc(db,"members",tok),s=>{
   if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join("没找到这张卡，请重新入会或到收银台找回。Card not found.");return}
   const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);put("dd-member-no",m.no||"");
-  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 积分卡</b><small>DONG DONG REWARDS</small></div></div>
+  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 积分卡</b><small>DONG DONG REWARDS CARD</small></div></div>
   <div class="who"><b>${esc(m.name)}</b><span>${esc(m.no)}</span></div><div class="bc"><svg id="bcs"></svg><p>${esc(m.no)}</p></div></div>
   <div class="box"><div class="bal">${p}<small>分 pts</small></div>
   <div class="worth">${can?`可抵 <b>£${can}.00</b>，结账时告诉收银员<br><span style="font-size:14px;color:var(--mute)">Worth £${can}.00 — tell the cashier at checkout</span>`:`满 100 分就能抵 £1 <span style="font-size:14px;color:var(--mute)">· 100 pts = £1 off</span>`}</div>

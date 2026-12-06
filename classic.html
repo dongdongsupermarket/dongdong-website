@@ -608,7 +608,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
     <span class="en-name"><b>DONG DONG SUPERMARKET <span class="est">EST. 2007</span></b><small>Asian Groceries · Fresh Produce · Drinks &amp; Snacks</small></span>
     <img class="seal" src="seal.png" alt="東東超市 logo" width="64" height="64">
   </div></div>
-  <nav><div class="wrap"><a href="#products"><span class="lz">商品</span> <span class="le">Products</span></a><a href="#visit"><span class="lz">营业时间</span> <span class="le">Hours</span></a><a href="#help" class="helplink"><span class="lz">如何下单</span> <span class="le">How to order</span></a><a href="member.html"><span class="lz">⭐ 会员积分</span> <span class="le">Rewards</span></a><a href="help.html"><span class="lz">使用帮助</span> <span class="le">Help</span></a><a href="#visit"><span class="lz">联系我们</span> <span class="le">Contact</span></a><div class="langsw" role="group" aria-label="语言 Language"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button><button type="button" data-lang="both">中/EN</button></div></div></nav>
+  <nav><div class="wrap"><a href="#products"><span class="lz">商品</span> <span class="le">Products</span></a><a href="#visit"><span class="lz">营业时间</span> <span class="le">Hours</span></a><a href="#help" class="helplink"><span class="lz">如何下单</span> <span class="le">How to order</span></a><a href="member.html"><span class="lz">⭐ 会员积分卡</span> <span class="le">Rewards Card</span></a><a href="help.html"><span class="lz">使用帮助</span> <span class="le">Help</span></a><a href="#visit"><span class="lz">联系我们</span> <span class="le">Contact</span></a><div class="langsw" role="group" aria-label="语言 Language"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button><button type="button" data-lang="both">中/EN</button></div></div></nav>
   <div class="dbar"><div class="wrap"><span class="dico" aria-hidden="true">🚚</span>
     <span class="dtxt"><b><span class="lz">送货上门</span><span class="leo">Delivery</span><span class="lb"> Delivery</span></b>
     <span><span class="lz">大学周边学生宿舍满 £15 免费配送</span><span class="lb"> · </span><span class="le">Free to student accommodation near the University over £15</span></span>
@@ -4591,7 +4591,7 @@ if(ON){if(fromPoster&&!standalone()){const k=document.getElementById("ddkp");if(
 function foot(){const f=document.querySelector("footer .wrap");if(!f)return;let el=document.getElementById("ddappf");if(!el){el=document.createElement("div");el.id="ddappf";el.className="ddappf";f.insertBefore(el,f.children[2]||null)}
  const inst=standalone()?"":`<button type="button" data-ddapp="i">📲 ${B("安装東東 App","Install app")}</button>`;
  const pu=ls.get("dd-push")?`<small>🔔 ${B("通知已开启","Alerts on")}</small>`:(VAPID.startsWith("__")?"":`<button type="button" data-ddapp="p">🔔 ${B("开启到货 / 特价通知","Turn on alerts")}</button>`);
- const lk=`<a href="member.html">⭐ ${B("会员积分卡","Rewards card")}</a><a href="help.html">❓ ${B("使用帮助","Help")}</a>`;
+ const lk=`<a href="member.html">⭐ ${B("会员积分卡","Rewards Card")}</a><a href="help.html">❓ ${B("使用帮助","Help")}</a>`;
  el.innerHTML=inst+pu+lk;el.querySelectorAll("[data-ddapp]").forEach(b=>b.onclick=()=>b.dataset.ddapp==="i"?install():enablePush())}
 if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",foot);else foot();}
 </script>
