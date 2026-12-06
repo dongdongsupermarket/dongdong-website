@@ -190,17 +190,26 @@ $("#csv").onclick=()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);if(b.dataset.t==="earn")$("#q").focus()});
 
-/* 没有扫码枪时：用手机摄像头扫客人手机上的会员条码（安卓 Chrome 支持） */
-(function(){const b=$("#cam");if(!("BarcodeDetector" in window)){b.onclick=()=>say("这台手机的浏览器不支持摄像头扫码，请输入手机号后4位或会员号");return}
-let st=null,run=false;const ov=document.createElement("div");
+/* 没有扫码枪时：用手机摄像头扫客人手机或单子上的会员条码。安卓 Chrome 用自带识别；iPhone 等不支持的，自动加载 ZXing 识别库 */
+(function(){const b=$("#cam");let st=null,run=false,zx=null;const ov=document.createElement("div");
 ov.style.cssText="position:fixed;inset:0;background:#000d;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:600 16px sans-serif";
-ov.innerHTML='<video playsinline muted style="width:92vw;max-width:480px;border-radius:14px;background:#000"></video><div>把客人手机上的条码对准框里</div><button class="btn" style="background:#fff;color:#17281e">关闭</button>';
+ov.innerHTML='<video playsinline muted autoplay style="width:92vw;max-width:480px;border-radius:14px;background:#000"></video><div>把会员条码对准框里（横着对准）</div><button class="btn" style="background:#fff;color:#17281e">关闭</button>';
 document.body.appendChild(ov);const v=ov.querySelector("video");
-const stop=()=>{run=false;ov.style.display="none";if(st){st.getTracks().forEach(t=>t.stop());st=null}};ov.querySelector("button").onclick=stop;
-b.onclick=async()=>{let det;try{det=new BarcodeDetector({formats:["code_128","qr_code"]})}catch(e){det=new BarcodeDetector()}
- try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){say("没有摄像头权限：请在 Chrome 地址栏左边点锁 → 允许摄像头");return}
- v.srcObject=st;await v.play();ov.style.display="flex";run=true;
- const tick=async()=>{if(!run)return;try{const r=await det.detect(v);const c=r.map(x=>(x.rawValue||"").trim().toUpperCase()).find(x=>/^DD[0-9A-Z]{8}$/.test(x));if(c){stop();if(navigator.vibrate)navigator.vibrate(80);$("#q").value=c;search();return}}catch(e){}setTimeout(tick,180)};tick()};
+const stop=()=>{run=false;ov.style.display="none";try{zx&&zx.reset()}catch(e){}if(st){st.getTracks().forEach(t=>t.stop());st=null}};ov.querySelector("button").onclick=stop;
+const hit=raw=>{const c=String(raw||"").trim().toUpperCase();if(!/^DD[0-9A-Z]{8}$/.test(c))return false;stop();if(navigator.vibrate)navigator.vibrate(80);$("#q").value=c;search();return true};
+const loadZX=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+b.onclick=async()=>{
+ if("BarcodeDetector" in window){let det;try{det=new BarcodeDetector({formats:["code_128","qr_code"]})}catch(e){det=new BarcodeDetector()}
+  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){say("没有摄像头权限：请在浏览器设置里允许摄像头");return}
+  v.srcObject=st;await v.play();ov.style.display="flex";run=true;
+  const tick=async()=>{if(!run)return;try{const r=await det.detect(v);if(r.some(x=>hit(x.rawValue)))return}catch(e){}setTimeout(tick,180)};tick();return}
+ b.disabled=true;say("正在打开摄像头…",1);
+ try{await loadZX()}catch(e){b.disabled=false;say("扫码工具没加载上，请检查网络，或输入手机号后4位",0);return}
+ b.disabled=false;say("",1);
+ try{const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.QR_CODE]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  zx=new ZXing.BrowserMultiFormatReader(H);ov.style.display="flex";run=true;
+  await zx.decodeFromConstraints({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}},v,(res)=>{if(run&&res)hit(res.getText())});
+ }catch(e){stop();say("打不开摄像头："+(e&&e.name==="NotAllowedError"?"请在 设置 → Safari → 相机 里选「允许」":(e.message||e)),0)}};
 })();
 </script>
 </body>
