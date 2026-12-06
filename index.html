@@ -447,6 +447,8 @@ body.wsmode #cats{display:none!important}html #grid .allfold{grid-column:1/-1;di
 .ring{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ri-ing{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}.riq{color:var(--muted);font-size:13px}
 .rin{display:flex;align-items:center;gap:8px;min-width:0}.rin img{width:40px;height:40px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--line);cursor:zoom-in;flex:none}.rin>span{flex:1;min-width:0}.rin[data-zoom]{cursor:pointer;border-radius:8px}.rin[data-zoom]:hover>span{text-decoration:underline}.rin b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .raddall{margin:12px 0 4px;width:auto;padding:10px 16px}.rsteps{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.55}.rtip{margin:12px 0 0;padding:10px 12px;background:var(--green-soft,#e8efe9);border-radius:10px;font-size:14px}
+.kf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 0}.kfb{border:1px dashed var(--line);background:transparent;color:var(--ink,#1c2a22);border-radius:20px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}.kfb.on{border-style:solid;border-color:#c0262d;color:#c0262d;background:#fff1f0}.kleg{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}.rtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rsp{font-size:12px;letter-spacing:-2px}.rsp i{font-style:normal;letter-spacing:0;color:#c0262d;font-weight:700;margin-left:4px}.rveg{font-size:12px;color:#2e7d4f;font-weight:700;background:#eaf6ee;border-radius:10px;padding:1px 8px}@media(max-width:600px){.kleg{margin-left:0;flex-basis:100%}}
+.kcu{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:8px;margin:14px 0 2px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.kcu::-webkit-scrollbar{display:none}.kcub{border:1px solid var(--line);background:var(--surface);color:var(--ink,#1c2a22);border-radius:20px;padding:6px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:38px;flex:0 0 auto;white-space:nowrap}.kcub small{color:var(--muted);font-weight:500;margin-left:2px}.kcub.on{background:var(--green);border-color:var(--green);color:#fff}.kcub.on small{color:#ffffffcc}
 .wsph{grid-column:1/-1;margin:18px 0 4px;font-size:18px;color:var(--green)}.wsbox{grid-column:1/-1!important;width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 20px;max-width:640px}.wsbox h3{margin:0 0 8px;font-size:22px;font-family:var(--cn-display);color:var(--green)}.wsbox p{margin:0 0 10px;line-height:1.55}.wsl{margin:0 0 12px;padding-left:20px;line-height:1.9;font-weight:600}.wsq{font-weight:600}.wsbtn{display:inline-block;background:#25d366;color:#fff!important;font-weight:700;text-decoration:none!important;text-align:center;font-size:17px;padding:12px 24px;border-radius:24px;max-width:100%}.wsbtn:hover{background:#1ebe5b}.wstel{margin-top:10px!important;color:var(--muted);font-size:14px}
 .askbox .atxt{flex:1 1 180px;min-width:0}.askbox .atxt b{display:block;font-size:15px;margin-bottom:2px}
 .askbox .abtn{flex:none;max-width:100%;background:#25d366;color:#fff;font-weight:700;border-radius:20px;padding:8px 16px;text-decoration:none;text-align:center}
@@ -2883,7 +2885,7 @@ const isArr=p=>!p.oos&&!p._preOOS&&((p.arr&&(today0-ukDate(p.arr))/864e5<(p.arrD
 /* 東東厨房 菜谱数据。ing 里的 p = 网站商品中文名（可加 "|规格" 区分同名），网站上有就显示商品卡片、能一键加进购物车；没有 p 的就是普通文字。
    feature: true 的那一道显示在「本周推荐」。cat: quick 快手菜 / home 家常菜 / hotpot 火锅 / sweet 点心甜品 */
 const RECIPES=[
-{id:"hotpothome",feature:true,cat:"hotpot",zh:"在家吃火锅怎么配",en:"How to Set Up Hot Pot at Home",serves:4,mins:30,level:1,
+{id:"hotpothome",cu:"cn",sp:2,feature:true,cat:"hotpot",zh:"在家吃火锅怎么配",en:"How to Set Up Hot Pot at Home",serves:4,mins:30,level:1,
  intro:["一锅辣一锅不辣，4 个人吃饱的份量清单。","One spicy broth, one mild. A shopping list that feeds four."],
  ing:[{q:"1 包",p:"海底捞 Haidilao 浓香牛油火锅底料"},{q:"1 包",p:"海底捞番茄火锅底料|200g"},{q:"1 盒",p:"京厨羊肉卷"},{q:"1 盒",p:"京厨牛肉卷"},{q:"1 包",p:"万兴牛肉丸"},{q:"1 包",p:"永安 Wing On 火锅冻豆腐"},{q:"1 包",p:"金针菇"},{q:"1 颗",p:"大白菜"},{q:"2 包",p:"海底捞 Haidilao 火锅蘸料 原味（袋装）"},{q:"1 袋",p:"六必居 Liubiju 老北京二八酱（芝麻花生酱）"}],
  steps:[["鸳鸯锅一边放牛油底料、一边放番茄底料，各加 1 升水煮开。","Use a split pot: beef tallow base on one side, tomato on the other, each with 1 litre of water, and bring to the boil."],
@@ -2891,7 +2893,7 @@ const RECIPES=[
   ["肉卷最后涮，变色就捞，七八秒就好。","Cook the meat slices last, lifting them out as soon as they change colour, about 8 seconds."],
   ["蘸料：二八酱加一点热汤调稀，放蒜末、葱花、香菜，或直接用海底捞蘸料。","Dipping sauce: thin the sesame-peanut paste with a little hot broth and add garlic, spring onion and coriander, or use the ready-made dipping sauce."]],
  tip:["肉卷不用解冻，直接下锅更好夹。","Cook the meat slices from frozen. They hold together better."]},
-{id:"blackbeanbeefnoodle",cat:"quick",zh:"豉汁牛肉炒面",en:"Black Bean Beef Chow Mein",serves:2,mins:25,level:1,
+{id:"blackbeanbeefnoodle",cu:"yue",sp:0,cat:"quick",zh:"豉汁牛肉炒面",en:"Black Bean Beef Chow Mein",serves:2,mins:25,level:1,
  intro:["用 Lucky Boat 1 号宽面做外卖店味道的豉汁牛肉炒面。","Takeaway-style black bean beef chow mein made with Lucky Boat No.1 noodles."],
  ing:[{q:"2 饼（约 150g）",p:"Lucky Boat 帆船鸡蛋面（1号 宽）"},{q:"1 盒（或自己买 250g rump 牛肉切薄片）",p:"京厨牛肉卷"},{q:"2 汤匙",p:"李锦记蒜蓉豆豉酱"},{q:"1 汤匙",p:"李锦记熊猫牌鲜味蚝油|255g"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"1 茶匙",p:"李锦记 Lee Kum Kee 特级老抽"},{q:"1 包",p:"豆芽"},{q:"3–4 根，切段（普通青椒半个也行）",p:"虎皮青椒"},{q:"半个",zh:"洋葱，切条",en:"Onion, sliced"},{q:"2 根",p:"新鲜小葱"},{q:"2 瓣",p:"蒜"},{q:"1 茶匙（家里有的生粉都行）",p:"白鲨玉米淀粉"}],
  steps:[["牛肉卷稍微解冻后分开（用鲜牛肉就逆纹切薄片），加 1 茶匙生抽、1 茶匙玉米淀粉、1 汤匙水抓匀，再拌 1 茶匙油，腌 10 分钟。","Partly thaw the beef rolls and separate the slices (or thinly slice fresh beef against the grain). Mix with 1 tsp soy sauce, 1 tsp cornflour and 1 tbsp water, then 1 tsp oil. Leave for 10 minutes."],
@@ -2901,7 +2903,7 @@ const RECIPES=[
   ["下面条，加蚝油、生抽、老抽，大火翻炒 2 分钟，让每根面都上色。","Add the noodles with the oyster sauce, light soy and dark soy. Toss on high heat for 2 minutes until evenly coloured."],
   ["牛肉回锅，加豆芽和葱段，再炒 1 分钟，豆芽刚软就出锅。","Return the beef, add the bean sprouts and spring onion, and toss for 1 more minute. Serve as soon as the sprouts soften."]],
  tip:["面一定要沥干再下锅，水多了会粘锅、炒不香。","Drain the noodles really well. Wet noodles stick to the wok and won't take on that smoky flavour."]},
-{id:"blackpepperbeefnoodle",cat:"quick",zh:"黑椒牛肉炒面",en:"Black Pepper Beef Chow Mein",serves:2,mins:25,level:1,
+{id:"blackpepperbeefnoodle",cu:"yue",sp:0,cat:"quick",zh:"黑椒牛肉炒面",en:"Black Pepper Beef Chow Mein",serves:2,mins:25,level:1,
  intro:["用 Lucky Boat 2 号细面，先煎后炒，面香又有锅气。","Lucky Boat No.2 fine noodles, pan-fried first for a crispy, smoky finish."],
  ing:[{q:"2 饼（约 150g）",p:"Lucky Boat 帆船鸡蛋面（2号 细）"},{q:"1 盒（或自己买 250g rump 牛肉切薄片）",p:"京厨牛肉卷"},{q:"3 汤匙",p:"李锦记黑椒汁"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"1 茶匙",p:"李锦记 Lee Kum Kee 特级老抽"},{q:"1 包",p:"豆芽"},{q:"1 个",zh:"洋葱，切条",en:"Onion, sliced"},{q:"3–4 根，切段（普通青椒半个也行）",p:"虎皮青椒"},{q:"半个（可选）",zh:"红椒，切条",en:"Red pepper, sliced (optional)"},{q:"2 瓣",p:"蒜"},{q:"几滴",p:"李锦记纯芝麻油|207ml"},{q:"1 茶匙（家里有的生粉都行）",p:"白鲨玉米淀粉"}],
  steps:[["牛肉卷稍微解冻后分开（用鲜牛肉就切薄片），加 1 茶匙生抽、1 茶匙玉米淀粉、1 汤匙水抓匀，再拌 1 茶匙油，腌 10 分钟。","Partly thaw the beef rolls and separate the slices (or thinly slice fresh beef). Mix with 1 tsp soy sauce, 1 tsp cornflour and 1 tbsp water, then 1 tsp oil. Leave for 10 minutes."],
@@ -2911,7 +2913,7 @@ const RECIPES=[
   ["倒入黑椒汁和生抽，牛肉和面条回锅，大火快速翻匀。","Add the black pepper sauce and light soy, return the beef and noodles, and toss quickly on high heat."],
   ["最后放豆芽炒 30 秒，淋几滴芝麻油出锅。","Add the bean sprouts for 30 seconds, finish with a few drops of sesame oil and serve."]],
  tip:["喜欢更辣，出锅前再撒一点现磨黑胡椒。","For more heat, grind some extra black pepper over just before serving."]},
-{id:"sushiroll",cat:"home",zh:"家庭寿司卷",en:"Homemade Sushi Rolls",serves:3,mins:50,level:2,
+{id:"sushiroll",cu:"jp",sp:0,cat:"home",zh:"家庭寿司卷",en:"Homemade Sushi Rolls",serves:3,mins:50,level:2,
  intro:["不用生鱼也能做：熟虾、鳗鱼、黄瓜、牛油果都很好卷，第一次做也不难。","No raw fish needed: cooked prawns, eel, cucumber and avocado are easy to roll, even for beginners."],
  ing:[{q:"2 杯（约 300g）",p:"KOKORO 寿司米/东北大米|1kg"},{q:"4 汤匙",p:"工研寿司醋"},{q:"4 张",p:"海牌寿司海苔"},{q:"1 张",p:"竹制寿司卷帘"},{q:"12 只",p:"寿司虾（熟）"},{q:"半条（可选）",p:"NAKAKOI 炭火烤鳗鱼（蒲烧鳗）"},{q:"适量",p:"丘比蛋黄酱"},{q:"4 条（可选）",p:"Blue Ville 紫菜包饭黄萝卜条（腌萝卜）"},{q:"各 1 个",zh:"黄瓜、牛油果，切长条",en:"Cucumber and avocado, cut into strips"},{q:"蘸着吃",p:"工研寿司酱油"},{q:"蘸着吃",p:"元初芥末（中辣）"},{q:"配着吃",p:"Blue Ville 粉红寿司姜片"}],
  steps:[["米淘洗 3–4 遍到水变清，泡 30 分钟。米和水按 1 : 1.1 煮，比平时稍硬一点。","Rinse the rice 3–4 times until the water runs clear and soak for 30 minutes. Cook with water at 1 : 1.1, slightly firmer than usual."],
@@ -2921,7 +2923,7 @@ const RECIPES=[
   ["用卷帘把近端提起，压着馅往前卷，边卷边轻轻收紧，最后用留空的海苔封口。","Lift the near edge with the mat and roll forward over the filling, tightening gently as you go. Seal with the bare strip of nori."],
   ["刀沾湿，每卷切 8 块，每切一刀擦一下刀。配寿司酱油、芥末和姜片吃。","Wet the knife and cut each roll into 8 pieces, wiping the blade between cuts. Serve with soy sauce, wasabi and pickled ginger."]],
  tip:["米饭太热海苔会软，太冷饭粒会散。最好当天吃完，放冰箱饭会变硬。","Too-hot rice makes the nori soggy; too-cold rice won't stick. Best eaten the same day, as the rice hardens in the fridge."]},
-{id:"mapo",cat:"quick",zh:"麻婆豆腐",en:"Mapo Tofu",serves:2,mins:20,level:1,
+{id:"mapo",cu:"cn",sp:2,cat:"quick",zh:"麻婆豆腐",en:"Mapo Tofu",serves:2,mins:20,level:1,
  intro:["麻辣鲜香的川菜经典，下饭神器。嫩豆腐、郫县豆瓣、花椒是三样关键，店里都有。","A Sichuan classic — spicy, numbing and perfect over rice. Soft tofu, Pixian bean paste and Sichuan peppercorns are the three essentials, all in store."],
  ing:[{q:"1 盒",p:"北佬 Tofu King 嫩豆腐|400g"},{q:"150g（牛肉末也行）",p:"新鲜猪肉馅"},{q:"1.5 汤匙",p:"川老汇郫县豆瓣"},{q:"1 茶匙",p:"正丰特级四川花椒粒"},{q:"1 茶匙（可选，更辣）",p:"川老汇朝天椒辣椒面"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"3 瓣",p:"蒜"},{q:"1 小块",p:"姜"},{q:"2 根",p:"新鲜小葱"},{q:"1 汤匙（家里有的生粉都行）",p:"家乐 Knorr 鹰粟粉（玉米淀粉）"}],
  steps:[["豆腐切 2cm 小块，放进加了一点盐的开水里小火煮 1 分钟，捞出沥干，这样豆腐不容易碎，也去掉豆腥味。","Cut the tofu into 2cm cubes and simmer in lightly salted water for 1 minute, then drain. This firms it up and removes the raw bean taste."],
@@ -2930,7 +2932,7 @@ const RECIPES=[
   ["加 200ml 水和生抽，煮开后放豆腐，用锅铲背轻轻推匀，小火煮 3–4 分钟让豆腐入味。","Add 200ml water and the soy sauce, bring to the boil, then slide in the tofu. Push it gently with the back of the spatula and simmer for 3–4 minutes."],
   ["鹰粟粉加 3 汤匙冷水调匀，分 2–3 次倒进去，每次推匀，汤汁变浓亮就关火。撒花椒粉、葱花，配白饭。","Mix the cornflour with 3 tbsp cold water and add in 2–3 goes, pushing gently each time, until the sauce is thick and glossy. Turn off the heat, sprinkle with the peppercorn powder and spring onion, and serve with rice."]],
  tip:["新鲜猪肉馅要提前预订（周一、周五到货）。推豆腐别用力翻炒，豆腐才完整。不吃肉的话不放肉末，就是素麻婆。","Fresh minced pork needs to be pre-ordered (arrives Mondays and Fridays). Push the tofu gently rather than stirring so it stays whole. Leave out the mince for a vegetarian version."]},
-{id:"tteokbokki",cat:"quick",zh:"韩式辣炒年糕",en:"Korean Spicy Rice Cakes (Tteokbokki)",serves:2,mins:20,level:1,
+{id:"tteokbokki",cu:"kr",sp:2,cat:"quick",zh:"韩式辣炒年糕",en:"Korean Spicy Rice Cakes (Tteokbokki)",serves:2,mins:20,level:1,
  intro:["韩国街头最受欢迎的小吃，甜辣浓稠，年糕软糯有嚼劲，加上鱼饼和水煮蛋，20 分钟就做好。","Korea's favourite street food: sweet, spicy and sticky, with chewy rice cakes, fish cakes and boiled eggs. Ready in 20 minutes."],
  ing:[{q:"1 袋（500g）",p:"韩国条形年糕|500g"},{q:"2–3 片",p:"大林釜山鱼饼"},{q:"2 汤匙",p:"海牌太阳草辣椒酱|170g"},{q:"1 汤匙（不吃太辣就少放）",p:"王韩韩式粗辣椒粉"},{q:"1.5 汤匙",p:"Tate & Lyle 白砂糖|500g"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"2 瓣",p:"蒜"},{q:"2 根",p:"新鲜小葱"},{q:"2 个",p:"鸡蛋 6 个装"},{q:"撒一点（可选）",p:"康乐白芝麻"}],
  steps:[["年糕如果是冷藏或冷冻的、比较硬，先用温水泡 10 分钟，泡软、分开。鸡蛋煮 9 分钟成水煮蛋，剥壳。","If the rice cakes are hard from the fridge or freezer, soak them in warm water for 10 minutes to soften and separate. Boil the eggs for 9 minutes and peel."],
@@ -2939,7 +2941,7 @@ const RECIPES=[
   ["放年糕和鱼饼，中火煮 8–10 分钟，常常搅一下防粘锅，到汤汁收浓、能挂在年糕上。","Add the rice cakes and fish cakes and cook over medium heat for 8–10 minutes, stirring often so they don't stick, until the sauce thickens and coats the rice cakes."],
   ["放水煮蛋和葱段，再煮 1 分钟，撒白芝麻就可以吃了。","Add the eggs and spring onion, cook 1 more minute, sprinkle with sesame seeds and serve."]],
  tip:["汤汁收太干就加点水；太稀就多煮一会儿。年糕要趁热吃，冷了会变硬。","Add a splash of water if the sauce gets too thick, or simmer longer if it's thin. Eat while hot — rice cakes harden as they cool."]},
-{id:"cheesetteokbokki",cat:"quick",zh:"芝士拉面炒年糕",en:"Cheesy Ramen Tteokbokki (Rabokki)",serves:2,mins:20,level:1,
+{id:"cheesetteokbokki",cu:"kr",sp:1,cat:"quick",zh:"芝士拉面炒年糕",en:"Cheesy Ramen Tteokbokki (Rabokki)",serves:2,mins:20,level:1,
  intro:["辣炒年糕的升级版：加一包辛拉面、盖上芝士焗到拉丝，韩剧里常见的「拉炒年糕」。辣度被芝士中和，更顺口。","A richer take on tteokbokki: add a pack of Shin Ramyun and melt cheese on top until stretchy — the 'rabokki' you see in Korean dramas. The cheese mellows the heat."],
  ing:[{q:"1 袋（400g）",p:"七甲农产王米年糕"},{q:"1 包",p:"农心辛拉面 单包"},{q:"2 片",p:"大林釜山鱼饼"},{q:"2 汤匙",p:"海牌太阳草辣椒酱|170g"},{q:"1.5 汤匙",p:"Tate & Lyle 白砂糖|500g"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"2 根",p:"新鲜小葱"},{q:"1 大把（约 100g）",zh:"马苏里拉芝士碎（芝士片也行）",en:"Grated mozzarella (or cheese slices)"},{q:"2 根（可选）",p:"NH Foods 日式芝士猪肉香肠"}],
  steps:[["年糕硬的话先用温水泡 10 分钟。鱼饼切块，香肠斜切片，葱切段。","Soak hard rice cakes in warm water for 10 minutes. Cut the fish cakes into pieces, slice the sausages diagonally and cut the spring onion into lengths."],
@@ -2948,7 +2950,7 @@ const RECIPES=[
   ["放拉面面饼，煮 2–3 分钟，用筷子把面拨散，汤汁会被面吸掉一部分，变得浓稠。","Add the noodle block and cook for 2–3 minutes, loosening it with chopsticks. The noodles soak up some of the sauce so it thickens."],
   ["关小火，表面铺满芝士，盖上锅盖焖 1–2 分钟到芝士融化，撒葱段，整锅端上桌。","Turn the heat to low, cover the top with cheese, put the lid on for 1–2 minutes until melted, scatter with spring onion and serve in the pan."]],
  tip:["拉面调料只放一半就够，全放会太咸。店里不卖芝士，超市的马苏里拉芝士碎最容易拉丝。","Only use half the ramen seasoning or it'll be too salty. We don't sell cheese — supermarket grated mozzarella gives the best stretch."]},
-{id:"crispyduck",cat:"quick",zh:"香酥鸭卷饼",en:"Crispy Aromatic Duck with Pancakes",serves:3,mins:40,level:1,
+{id:"crispyduck",cu:"yue",sp:0,cat:"quick",zh:"香酥鸭卷饼",en:"Crispy Aromatic Duck with Pancakes",serves:3,mins:40,level:1,
  intro:["中餐外卖最受欢迎的一道，在家其实很简单：鸭子是现成的，烤热、撕丝、卷饼就行。三种酱换着蘸，一家人围着桌子自己卷。","The takeaway favourite is easy at home: the duck comes ready-cooked, so just heat, shred and wrap. Put out three sauces and let everyone roll their own."],
  ing:[{q:"半只（2–3 人份）",p:"乜都得香酥鸭"},{q:"每人 6–8 张",p:"大明和 Ming Foods 鸭皮"},{q:"1 根（半根也够）",zh:"黄瓜，切细条",en:"Cucumber, cut into thin batons"},{q:"1 捆",p:"新鲜小葱"},{q:"蘸着吃（最经典）",p:"李锦记海鲜酱"},{q:"蘸着吃（更甜更浓）",p:"李锦记京式鸭酱"},{q:"蘸着吃（酸甜口）",p:"李锦记苏梅酱"}],
  steps:[["烤箱预热到 200°C（风扇炉 180°C）。香酥鸭不用解冻，去掉包装放烤盘上，皮朝上，按包装说明烤，半只一般 25–35 分钟，到皮脆、里面滚烫。","Preheat the oven to 200°C (180°C fan). Cook the duck from frozen, skin side up on a tray, following the pack instructions — usually 25–35 minutes for a half — until the skin is crisp and it's piping hot all the way through."],
@@ -2957,7 +2959,7 @@ const RECIPES=[
   ["鸭子出炉放 2 分钟，用两把叉子把肉和脆皮一起撕成丝，骨头去掉。","Rest the duck for 2 minutes, then shred the meat and crispy skin with two forks and discard the bones."],
   ["吃法：薄饼摊开，抹一点酱，放鸭丝、黄瓜条、葱丝，卷起来或者折成小包，用手拿着吃。","To eat: spread a little sauce on a pancake, add duck, cucumber and spring onion, then roll it up or fold into a parcel and eat with your hands."]],
  tip:["海鲜酱最常见；京式鸭酱更甜更浓，像餐馆的味道；苏梅酱酸甜，小朋友多半喜欢。剩下的鸭丝第二天可以炒饭或者拌面。","Hoisin is the classic; Peking duck sauce is sweeter and richer, more like a restaurant; plum sauce is sweet-sour and usually a hit with kids. Leftover duck is great in fried rice or tossed through noodles the next day."]},
-{id:"sushihowto",cat:"home",zh:"寿司怎么卷：细卷、反卷、手卷",en:"How to Roll Sushi: Thin, Inside-Out & Hand Rolls",serves:3,mins:50,level:2,
+{id:"sushihowto",cu:"jp",sp:0,cat:"home",zh:"寿司怎么卷：细卷、反卷、手卷",en:"How to Roll Sushi: Thin, Inside-Out & Hand Rolls",serves:3,mins:50,level:2,
  intro:["一步一步教你三种最常见的卷法。第一次做先从细卷开始，熟练了再试反卷（饭在外面）和手卷（不用卷帘，最简单）。醋饭的做法和上面「家庭寿司卷」一样。","Step-by-step for the three most common styles. Start with thin rolls, then try inside-out rolls (rice on the outside) and hand rolls (no mat needed — the easiest). The sushi rice is made the same way as in Homemade Sushi Rolls above."],
  ing:[{q:"2 杯（约 300g）",p:"KOKORO 寿司米/东北大米|1kg"},{q:"4 汤匙",p:"工研寿司醋"},{q:"1 包",p:"海牌寿司海苔"},{q:"1 张",p:"竹制寿司卷帘"},{q:"1 大张",zh:"保鲜膜（卷反卷用）",en:"Cling film (for inside-out rolls)"},{q:"2 汤匙",p:"康乐白芝麻"},{q:"适量",p:"寿司虾（熟）"},{q:"适量",p:"丘比蛋黄酱"},{q:"1 根",zh:"黄瓜，切长条（牛油果、蟹柳也行）",en:"Cucumber, cut into strips (avocado or crab sticks also work)"},{q:"蘸着吃",p:"工研寿司酱油"},{q:"蘸着吃",p:"元初芥末（中辣）"},{q:"配着吃",p:"Blue Ville 粉红寿司姜片"}],
  steps:[["先做醋饭：米淘到水清，泡 30 分钟，按 1 : 1.1 的水煮好。趁热拌入寿司醋，用饭勺切着拌，边拌边扇凉到和体温差不多。旁边放一小碗水（加几滴醋），手沾湿了饭就不粘手。","Make the sushi rice: rinse until clear, soak 30 minutes, cook at 1 : 1.1 water. Fold in the sushi vinegar while hot and fan until about body temperature. Keep a small bowl of water with a few drops of vinegar nearby — wet hands stop the rice sticking."],
@@ -2967,7 +2969,7 @@ const RECIPES=[
   ["【手卷】半张海苔放在左手掌上，左边放一小团饭，馅斜着放在饭上。从左下角往右上卷成一个甜筒形，卷好马上吃，海苔最脆。","[Hand roll] Hold half a nori sheet in your palm and put a small ball of rice on the left side, with the filling laid diagonally on top. Roll from the bottom-left corner into a cone. Eat straight away while the nori is crisp."],
   ["切卷的时候刀要湿，细卷切 6 段，反卷切 8 段，每切一两刀擦一下刀。配寿司酱油、芥末、姜片吃。","Use a wet knife: cut thin rolls into 6 and inside-out rolls into 8, wiping the blade every cut or two. Serve with sushi soy sauce, wasabi and pickled ginger."]],
  tip:["最常见的失败是饭铺太厚、馅放太多，卷不拢。饭薄薄一层就够，馅宁少勿多。反卷一定要用保鲜膜，不然饭会粘在卷帘上。","The usual mistake is too much rice and too much filling, so the roll won't close. Keep the rice thin and the filling modest. Always use cling film for inside-out rolls or the rice will stick to the mat."]},
-{id:"chickenkatsu",cat:"home",zh:"日式炸鸡排",en:"Japanese Chicken Katsu",serves:2,mins:35,level:2,
+{id:"chickenkatsu",cu:"jp",sp:0,cat:"home",zh:"日式炸鸡排",en:"Japanese Chicken Katsu",serves:2,mins:35,level:2,
  intro:["外脆里嫩的日式炸鸡排，关键是日式面包糠（panko）和多福猪排酱。配一碗白饭和圆白菜丝，就是日式定食。","Crisp outside, juicy inside. The secret is Japanese panko breadcrumbs and Otafuku tonkatsu sauce. Serve with rice and shredded cabbage for a Japanese set meal."],
  ing:[{q:"2 块",zh:"鸡胸肉或去骨鸡腿肉（换成猪里脊就是炸猪排）",en:"Chicken breasts or boneless thighs (use pork loin for tonkatsu)"},{q:"3 汤匙",p:"青龙牌 Green Dragon 普通面粉"},{q:"2 个",p:"鸡蛋 6 个装"},{q:"1 大碗（约 100g）",p:"Lobo 日式面包糠|1kg"},{q:"淋着吃",p:"Otafuku 多福 猪排酱"},{q:"撒一点（可选）",p:"S&B 七味唐辛子（七味粉）"},{q:"适量",zh:"盐、黑胡椒",en:"Salt and black pepper"},{q:"约 2cm 深",zh:"炸油（植物油、葵花籽油都行）",en:"Oil for frying (vegetable or sunflower)"},{q:"配着吃",zh:"圆白菜切细丝、白饭",en:"Finely shredded cabbage and steamed rice"}],
  steps:[["鸡胸肉横着片成两片（或用刀背拍到 1cm 厚，厚薄均匀才熟得一样快）。两面撒盐和黑胡椒，放 10 分钟。","Slice each breast in half horizontally, or pound to an even 1cm thickness so it cooks evenly. Season both sides with salt and pepper and leave for 10 minutes."],
@@ -2976,7 +2978,7 @@ const RECIPES=[
   ["放鸡排，中火炸 3–4 分钟翻面，再炸 3–4 分钟，到两面金黄、中间熟透（切开最厚的地方不见粉红）。","Fry the chicken for 3–4 minutes, turn and fry another 3–4 minutes until golden on both sides and cooked through, with no pink at the thickest part."],
   ["捞出立在网架或厨房纸上沥油 2 分钟，切成条。配圆白菜丝和白饭，淋上多福猪排酱，喜欢辣的撒一点七味粉。","Drain upright on a rack or kitchen paper for 2 minutes, then slice into strips. Serve with shredded cabbage and rice, drizzle with Otafuku sauce and sprinkle with shichimi if you like heat."]],
  tip:["店里不卖鲜鸡肉，在附近超市买就行。不想油炸的话，面包糠先用一点油在锅里炒到金黄，再裹在鸡排上，放空气炸锅 200°C 烤 12–15 分钟，中途翻面。","We don't sell fresh chicken — any supermarket will have it. For a lighter version, toast the panko in a little oil until golden first, coat the chicken, then air-fry at 200°C for 12–15 minutes, turning halfway."]},
-{id:"wonton",cat:"home",zh:"鲜虾猪肉云吞",en:"Pork & Prawn Wonton Soup",serves:3,mins:45,level:2,
+{id:"wonton",cu:"yue",sp:0,cat:"home",zh:"鲜虾猪肉云吞",en:"Pork & Prawn Wonton Soup",serves:3,mins:45,level:2,
  intro:["一包云吞皮能包 40 个左右，多包一些冷冻起来，想吃随时煮。","One pack of wrappers makes about 40 wontons. Freeze the extras and cook straight from frozen."],
  ing:[{q:"1 包（约 40 张）",p:"福仔 Happy Boy 云吞皮"},{q:"300g",p:"新鲜猪肉馅"},{q:"150g（任何生虾都行）",p:"Arctic Royal 生虾仁 16/20"},{q:"2 根",p:"新鲜小葱"},{q:"1 小块",p:"姜"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"1 汤匙",p:"李锦记熊猫牌鲜味蚝油|255g"},{q:"1 茶匙",p:"王致和特制料酒"},{q:"1 茶匙",p:"李锦记纯芝麻油|207ml"},{q:"少许",zh:"白胡椒粉、盐",en:"White pepper and salt"},{q:"煮汤用一小把",p:"海之林 Haizhilin 深海紫菜"}],
  steps:[["虾仁解冻，切成小粒（留一点口感）。姜磨蓉，葱切葱花。","Thaw the prawns and chop into small pieces, keeping some texture. Grate the ginger and finely chop the spring onion."],
@@ -2986,7 +2988,7 @@ const RECIPES=[
   ["大锅水烧开，下云吞，浮起后再煮 2 分钟（冷冻的煮 4 分钟）。","Boil a large pot of water, add the wontons and cook for 2 minutes after they float (4 minutes from frozen)."],
   ["碗里放紫菜、葱花、一点生抽、芝麻油和白胡椒，冲进热汤，捞入云吞。","In each bowl put some seaweed, spring onion, a dash of soy sauce, sesame oil and white pepper. Pour in hot stock or cooking water and add the wontons."]],
  tip:["新鲜猪肉馅要提前预订（周一、周五到货）。包好的云吞平铺冷冻，硬了再装袋，不会粘在一起。","Fresh minced pork needs to be pre-ordered (arrives Mondays and Fridays). Freeze wontons spread out on a tray first, then bag them so they don't stick."]},
-{id:"dumpling",cat:"home",zh:"猪肉韭菜饺子",en:"Pork & Chive Dumplings",serves:3,mins:60,level:2,
+{id:"dumpling",cu:"cn",sp:0,cat:"home",zh:"猪肉韭菜饺子",en:"Pork & Chive Dumplings",serves:3,mins:60,level:2,
  intro:["北方家常饺子，水煮、煎锅贴都可以。","Classic northern Chinese dumplings, great boiled or pan-fried as potstickers."],
  ing:[{q:"1 包（约 50 张）",p:"万里香水饺皮"},{q:"400g",p:"新鲜猪肉馅"},{q:"1 包",p:"韭菜"},{q:"1 小块",p:"姜"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"1 茶匙",p:"李锦记 Lee Kum Kee 特级老抽"},{q:"1 汤匙",p:"李锦记熊猫牌鲜味蚝油|255g"},{q:"1 汤匙",p:"李锦记纯芝麻油|207ml"},{q:"少许",zh:"盐、白胡椒粉",en:"Salt and white pepper"},{q:"蘸着吃",p:"恒顺 Hengshun 镇江香醋（黄标）"}],
  steps:[["猪肉馅加生抽、老抽、蚝油、姜蓉、盐和白胡椒，分 3 次加 4 汤匙冷水，顺一个方向搅到起胶。","Mix the pork with light soy, dark soy, oyster sauce, grated ginger, salt and white pepper. Add 4 tbsp cold water in three goes, stirring in one direction until sticky."],
@@ -2996,7 +2998,7 @@ const RECIPES=[
   ["煎锅贴：平底锅放油，饺子排好，中火煎到底部金黄，倒入半杯水盖盖焖 6–8 分钟到水干。","To pan-fry: arrange in an oiled pan and fry on medium until golden underneath. Add half a cup of water, cover and steam 6–8 minutes until the water is gone."],
   ["蘸镇江香醋，喜欢的加点辣椒油和蒜蓉。","Serve with Zhenjiang vinegar, plus chilli oil and garlic if you like."]],
  tip:["新鲜猪肉馅要提前预订（周一、周五到货）。包好吃不完的，平铺冷冻后装袋，下次直接煮，不用解冻。","Fresh minced pork needs to be pre-ordered (arrives Mondays and Fridays). Freeze leftovers on a tray, then bag; cook straight from frozen."]},
-{id:"wontonnoodle",cat:"quick",zh:"港式云吞面",en:"Hong Kong Wonton Noodle Soup",serves:2,mins:20,level:1,
+{id:"wontonnoodle",cu:"yue",sp:0,cat:"quick",zh:"港式云吞面",en:"Hong Kong Wonton Noodle Soup",serves:2,mins:20,level:1,
  intro:["细蛋面配鲜虾云吞，清汤爽口。自己包的云吞或现成冷冻云吞都可以。","Thin egg noodles and prawn wontons in a clear broth. Use homemade or ready-made frozen wontons."],
  ing:[{q:"2 饼",p:"Lucky Boat 帆船鸡蛋面（2号 细）"},{q:"16 个（或自己包的鲜虾猪肉云吞）",p:"超群云吞（中盒）"},{q:"1 小把（小白菜、生菜都行）",p:"菜心"},{q:"1 茶匙",p:"太太乐鸡精|200g"},{q:"1 汤匙",p:"李锦记 Lee Kum Kee 特级鲜味生抽"},{q:"几滴",p:"李锦记纯芝麻油|207ml"},{q:"1 根",p:"新鲜小葱"},{q:"少许",zh:"白胡椒粉",en:"White pepper"}],
  steps:[["一锅烧 1 升水，加鸡精、生抽和一点白胡椒做汤底，小火保温。","Bring 1 litre of water to the boil with the chicken bouillon, soy sauce and a pinch of white pepper. Keep it on a low simmer as your broth."],
@@ -3005,7 +3007,7 @@ const RECIPES=[
   ["菜心放进开水烫 30 秒，摆在面上。","Blanch the choy sum for 30 seconds and lay it on top."],
   ["冲入热汤，撒葱花，滴几滴芝麻油。","Pour over the hot broth, scatter spring onion and add a few drops of sesame oil."]],
  tip:["面和云吞分开煮，汤才清，不会浑。","Cook the noodles and wontons separately from the broth so it stays clear."]},
-{id:"tomyum",cat:"home",zh:"冬阴功汤",en:"Tom Yum Soup",serves:3,mins:25,level:1,
+{id:"tomyum",cu:"th",sp:2,cat:"home",zh:"冬阴功汤",en:"Tom Yum Soup",serves:3,mins:25,level:1,
  intro:["酸辣开胃的泰国汤，用现成冬阴功酱，加新鲜香料味道更正。","Hot and sour Thai soup. Ready-made paste plus fresh aromatics gives an authentic flavour."],
  ing:[{q:"2 汤匙",p:"Mae Ploy 冬阴功酱"},{q:"250g（任何生虾都行）",p:"Arctic Royal 生虾仁 16/20"},{q:"2 根",p:"新鲜香茅"},{q:"5 片",p:"南姜"},{q:"5 片",p:"象牌冷冻青柠叶（泰国柠檬叶）"},{q:"1 汤匙",p:"Tiparos 鱼露"},{q:"100ml（喜欢浓汤加）",p:"Chaokoh 椰奶小罐"},{q:"1 包（草菇、白蘑菇都行）",p:"平菇"},{q:"1 个",zh:"番茄，切块",en:"Tomato, cut into wedges"},{q:"1 个",zh:"青柠，挤汁",en:"Lime, juiced"},{q:"2–3 根，拍碎（任何鲜辣椒都行）",p:"泰国小米椒"},{q:"1 小把",p:"香菜"}],
  steps:[["香茅拍扁切段，南姜切片，青柠叶撕开去掉中间的硬梗。","Bruise the lemongrass and cut into lengths, slice the galangal and tear the lime leaves, removing the tough centre vein."],
@@ -3015,7 +3017,7 @@ const RECIPES=[
   ["关火，加鱼露和青柠汁调味；想要奶白的“浓汤版”就倒入椰奶。","Turn off the heat, season with fish sauce and lime juice. For the creamy version, stir in the coconut milk."],
   ["撒香菜上桌。","Scatter with coriander and serve."]],
  tip:["青柠汁关火后再加，煮了会发苦。香茅、南姜和青柠叶是调味用的，不用吃。","Add the lime juice off the heat, as boiling makes it bitter. The lemongrass, galangal and lime leaves are for flavour, not for eating."]},
-{id:"greencurry",cat:"home",zh:"泰式绿咖喱鸡",en:"Thai Green Chicken Curry",serves:3,mins:30,level:1,
+{id:"greencurry",cu:"th",sp:2,cat:"home",zh:"泰式绿咖喱鸡",en:"Thai Green Chicken Curry",serves:3,mins:30,level:1,
  intro:["椰香浓郁、微辣的泰式绿咖喱，配白米饭最好吃。","Creamy, fragrant and gently spicy. Best with steamed jasmine rice."],
  ing:[{q:"2–3 汤匙",p:"Mae Ploy 青咖喱酱"},{q:"2 罐",p:"Chaokoh 椰奶单罐|400ml"},{q:"500g",zh:"去骨鸡腿肉，切块",en:"Boneless chicken thighs, cut into chunks"},{q:"1 罐",p:"金天鹅竹笋片"},{q:"1 根（泰国圆茄或普通茄子也行）",p:"中国长茄子"},{q:"4 片",p:"象牌冷冻青柠叶（泰国柠檬叶）"},{q:"1 汤匙",p:"Tiparos 鱼露"},{q:"1 茶匙",p:"Thai9 椰子棕榈糖"},{q:"1 小把（普通罗勒也行）",p:"九层塔"},{q:"2–3 根，切片（可选，任何鲜辣椒都行）",p:"泰国小米椒"}],
  steps:[["锅里倒半罐椰奶上面的浓椰浆，中火煮到冒油，加咖喱酱炒 2 分钟出香味。","Spoon the thick cream from the top of one can into a pan and cook on medium until it splits and shows oil. Add the curry paste and fry for 2 minutes until fragrant."],
@@ -3077,13 +3079,20 @@ const RECIPES_DRAFT=[
  tip:["中途加一小碗冷水，汤圆不容易破。","Adding a small bowl of cold water halfway through helps stop them splitting."]}
 ];
 const RCAT=[["quick","留学生快手菜","Quick & easy"],["home","家常菜","Home cooking"],["hotpot","火锅","Hot pot"],["sweet","点心甜品","Sweets & desserts"]];
+/* 东东厨房按菜系分（店主 06/12 定：粤式单独一类，叫 Cantonese）；新菜加 cu:"代码"，新菜系往这里加一行 */
+const RCUI=[["cn","中式","Chinese"],["yue","粤式","Cantonese"],["jp","日式","Japanese"],["kr","韩式","Korean"],["th","泰式","Thai"],["vn","越南","Vietnamese"],["my","马来","Malaysian"],["in","印度","Indian"],["west","西式","Western"]];let KCU="";
+const cuL=r=>{const c=RCUI.find(x=>x[0]===r.cu);return c?B(c[1],c[2])+" · ":""};
+/* sp:0 不辣 1 微辣 2 中辣 3 特辣；veg:true = 素食（不放肉和海鲜，鱼露、蚝油也算荤） */
+const SPL=[["不辣","Not spicy"],["微辣","Mild"],["中辣","Medium hot"],["特辣","Hot"]];let KF={mild:false,veg:false};
+const kOK=r=>(!KCU||r.cu===KCU)&&(!KF.mild||!r.sp)&&(!KF.veg||r.veg);
+const rTags=r=>(r.sp?`<span class="rsp" title="${SPL[r.sp][1]}">${"🌶️".repeat(r.sp)}<i>${B(...SPL[r.sp])}</i></span>`:"")+(r.veg?`<span class="rveg">🌱${B("素食","Vegetarian")}</span>`:"");
 
 /* 東東厨房：菜谱里的商品按中文名（可带 |规格）找到网站上的那一样 */
 const recP=x=>{if(!x||!x.p)return null;const [zh,sp]=x.p.split("|");return PRODUCTS.find(p=>p.zh===zh&&(!sp||String(p.spec||"").startsWith(sp)))||null};
 const LV=["","简单 Easy","中等 Medium","需要耐心 Takes time"];
 function recipeHTML(r,open){const items=r.ing.map(x=>({x,p:recP(x)}));const buy=items.filter(o=>o.p&&!isOOS(o.p));
   const ing=items.map(({x,p})=>{const i=p?PRODUCTS.indexOf(p):-1;return `<li class="ri-ing${p?" has":""}"><span class="riq">${x.q}</span>${p?`<span class="rin" data-zoom="${i}" role="button" tabindex="0">${p.img?`<img src="${tsrc(p.img)}" alt="" loading="lazy">`:""}<span>${B(p.zh,p.en)}${spX(p)?` <small>· ${sp(p.spec)}</small>`:""}</span><b>${isOOS(p)?B("售罄","Sold out"):money(p.price)+(p.kg?"/kg":"")}</b></span>`:`<span class="rin plain">${B(x.zh,x.en)}</span>`}</li>`}).join("");
-  return `<details class="recipe rmenu" id="r-${r.id}"${open?" open":""}><summary><span class="rsum"><span class="rcat">${B(...RCAT.find(c=>c[0]===r.cat).slice(1))}${r.feature?` · <span class="rpick">⭐ ${B("本周推荐","This week's pick")}</span>`:""}</span><h3>${B(r.zh,r.en)}</h3><span class="rmeta">${B(r.serves+" 人份",`Serves ${r.serves}`)} · ${B(r.mins+" 分钟",r.mins+" min")} · ${LV[r.level]}</span></span><span class="rchev" aria-hidden="true">›</span></summary>
+  return `<details class="recipe rmenu" id="r-${r.id}"${open?" open":""}><summary><span class="rsum"><span class="rcat">${cuL(r)}${B(...RCAT.find(c=>c[0]===r.cat).slice(1))}${r.feature?` · <span class="rpick">⭐ ${B("本周推荐","This week's pick")}</span>`:""}</span><h3>${B(r.zh,r.en)}</h3><span class="rmeta">${B(r.serves+" 人份",`Serves ${r.serves}`)} · ${B(r.mins+" 分钟",r.mins+" min")} · ${LV[r.level]}</span>${rTags(r)?`<span class="rtags">${rTags(r)}</span>`:""}</span><span class="rchev" aria-hidden="true">›</span></summary>
   <p class="rintro">${B(r.intro[0],r.intro[1])}</p>
   <h4>${B("用料","Ingredients")}</h4><ul class="ring">${ing}</ul>
   ${buy.length?`<button type="button" class="add raddall" data-raddall="${r.id}">${B(`把 ${buy.length} 样用料加进购物车`,`Add ${buy.length} ingredients to basket`)}</button>`:""}
@@ -3091,8 +3100,13 @@ function recipeHTML(r,open){const items=r.ing.map(x=>({x,p:recP(x)}));const buy=
   ${r.tip?`<p class="rtip">💡 ${B(r.tip[0],r.tip[1])}</p>`:""}</details>`}
 function kitchenHTML(){if(!RECIPES.length)return `<section class="kbox"><h3>${B("東東厨房","Dong Dong Kitchen")}</h3><p>${B("家常菜谱马上就来！用料在店里都买得到，到时候点一下就能加进购物车。","Home recipes are coming soon! Every ingredient we stock will go straight into your basket with one tap.")}</p></section>`;const f=RECIPES.find(r=>r.feature)||RECIPES[0];
   return `<section class="kbox"><h3>${B("東東厨房","Dong Dong Kitchen")}</h3><p>${B("家常菜谱，定期更新。用料大多店里都有，点一下就能加进购物车；家里已经有的，或者想换成别的，都可以按自己的来。","Easy home recipes, updated regularly. Most ingredients are in store and can go into your basket with one tap; feel free to use what you already have or swap things to suit you.")}</p></section>`+
-   `<p class="rhint">${B("点菜名展开看用料和做法","Tap a dish to see ingredients and method")}</p>`+recipeHTML(f,false)+
-   RCAT.map(([c,zh,en])=>{const L=RECIPES.filter(r=>r.cat===c&&r!==f);return L.length?`<h3 class="wsph">${B(zh,en)}</h3>`+L.map(r=>recipeHTML(r,false)).join(""):""}).join("")}
+   `<div class="kcu" role="tablist">${[["","全部","All"],...RCUI.filter(c=>RECIPES.some(r=>r.cu===c[0]))].map(([c,zh,en])=>`<button type="button" class="kcub${KCU===c?" on":""}" data-kcu="${c}">${B(zh,en)} <small>${c?RECIPES.filter(r=>r.cu===c).length:RECIPES.length}</small></button>`).join("")}</div>`+
+   `<div class="kf"><button type="button" class="kfb${KF.mild?" on":""}" data-kf="mild">${B("只看不辣","Not spicy only")}</button>${RECIPES.some(r=>r.veg)?`<button type="button" class="kfb${KF.veg?" on":""}" data-kf="veg">🌱 ${B("只看素食","Vegetarian only")}</button>`:""}<span class="kleg">🌶️ ${B("微辣","mild")} · 🌶️🌶️ ${B("中辣","medium")} · 🌶️🌶️🌶️ ${B("特辣","hot")}</span></div>`+
+   (()=>{const any=KCU||KF.mild||KF.veg;const n=RECIPES.filter(kOK).length;
+    if(!n)return `<p class="rhint">${B("没有符合条件的菜，换个选项试试。","No dishes match. Try another option.")}</p>`;
+    return `<p class="rhint">${any?B(`共 ${n} 道 · `,`${n} dishes · `):""}${B("点菜名展开看用料和做法","Tap a dish to see ingredients and method")}</p>`+(any?"":recipeHTML(f,false))+
+     RCAT.map(([c,zh,en])=>{const L=RECIPES.filter(r=>r.cat===c&&kOK(r)&&(any||r!==f));return L.length?`<h3 class="wsph">${B(zh,en)}</h3>`+L.map(r=>recipeHTML(r,false)).join(""):""}).join("")})()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-kcu],[data-kf]");if(!b)return;if(b.dataset.kf)KF[b.dataset.kf]=!KF[b.dataset.kf];else KCU=b.dataset.kcu;const g=document.getElementById("grid");if(g)g.innerHTML=kitchenHTML();const k=document.querySelector(".kcu");if(k){const on=k.querySelector(".kcub.on");if(on)k.scrollLeft=Math.max(0,on.offsetLeft-k.offsetLeft-40);if(k.getBoundingClientRect().top<0)k.scrollIntoView({block:"start"})}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-raddall]");if(!b)return;const r=RECIPES.find(x=>x.id===b.dataset.raddall);if(!r)return;let n=0;
   r.ing.forEach(x=>{const p=recP(x);if(!p||isOOS(p))return;const i=PRODUCTS.indexOf(p);if(!cart[i]){cart[i]=p.kg?kgDef(p):1;n++}});
   try{localStorage.setItem("dd-cart4",JSON.stringify(cart))}catch(x){}const op=[...document.querySelectorAll(".recipe[open]")].map(d=>d.id);render();renderCart();op.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});const nb=document.querySelector('[data-raddall="'+r.id+'"]');if(nb)nb.textContent=n?(LANG==="en"?`Added ${n} items ✓`:`已加 ${n} 样 ✓`):(LANG==="en"?"Already in basket ✓":"都已经在购物车里了 ✓")});
