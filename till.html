@@ -74,7 +74,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,query,orderBy,limit,serverTimestamp,increment,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,query,orderBy,limit,serverTimestamp,increment,getDocs,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -93,6 +93,7 @@ onAuthStateChanged(auth,u=>{
  me=(u.email||"").split("@")[0];
  $("#who").innerHTML=`<button id="lo">${esc(me)} · 退出</button>`;$("#lo").onclick=()=>signOut(auth);
  onSnapshot(collection(db,"members"),s=>{M=s.docs.map(d=>({t:d.id,...d.data()}));if(sel){sel=M.find(m=>m.t===sel.t)||null;drawSel()}admin()},e=>say("读取会员失败："+e.code,0));
+ {const d0=new Date();d0.setHours(0,0,0,0);onSnapshot(query(collection(db,"log"),where("at",">=",d0),orderBy("at","desc")),s=>{TL=s.docs.map(d=>d.data());admin()},()=>{})}
  onSnapshot(query(collection(db,"log"),orderBy("at","desc"),limit(40)),s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));recent();admin()},()=>{});
  setTimeout(()=>$("#q").focus(),300);
 });
@@ -185,9 +186,12 @@ $("#jf").onsubmit=async e=>{e.preventDefault();const name=$("#jn").value.trim(),
  b.set(doc(db,"members",t),{no,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:me});b.set(doc(db,"phones",phone),{t});
  try{await b.commit();jm.className="msg ok";jm.textContent=`登记好了：${name}，会员号 ${no}。以后结账报手机号就行。`;$("#jf").reset()}catch(err){jm.className="msg bad";jm.textContent="没成功："+err.code}};
 
+let TL=[];
 function admin(){
- const tot=M.reduce((s,m)=>s+(m.points||0),0),today=ds(new Date()),tl=L.filter(x=>dt(x.at).startsWith(today));
- $("#kpi").innerHTML=[[M.length,"会员"],[tot,"未用积分"],["£"+(tot/100).toFixed(2),"相当于欠客人"],[tl.filter(x=>x.pts>0).reduce((s,x)=>s+x.pts,0),"今天积出的分"]].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ const tot=M.reduce((s,m)=>s+(m.points||0),0),tl=TL;
+ /* 今天抵扣净额（撤销的会自动减回去）= 收银机上今天应该有几个「积分抵扣 -£1.00」 */
+ const red=Math.round(tl.filter(x=>/抵扣/.test(x.note||"")).reduce((s,x)=>s-x.pts,0)/100);
+ $("#kpi").innerHTML=[[M.length,"会员"],[tot,"未用积分"],["£"+(tot/100).toFixed(2),"相当于欠客人"],[tl.filter(x=>x.pts>0&&!/抵扣/.test(x.note||"")).reduce((s,x)=>s+x.pts,0),"今天积出的分"],["£"+red,"今天抵扣（收银机应有 "+red+" 个积分抵扣）"]].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
  const q=($("#aq").value||"").trim().toLowerCase();
  const rows=M.filter(m=>!q||(m.name+m.phone+m.no).toLowerCase().includes(q)).sort((a,b)=>(b.last?.seconds||0)-(a.last?.seconds||0)).slice(0,200);
  $("#tb").innerHTML=rows.map(m=>`<tr><td>${esc(m.no)}</td><td>${esc(m.name)}</td><td>${esc(m.phone)}</td><td>${m.points}</td><td>${ds(m.last)}</td></tr>`).join("");
