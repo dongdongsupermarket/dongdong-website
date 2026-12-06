@@ -84,7 +84,7 @@ function card(fresh){
  if(!location.search.includes("c="))history.replaceState(null,"","?c="+tok);
  unsub.push(onSnapshot(doc(db,"members",tok),s=>{
   if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join("没找到这张卡，请重新入会或到收银台找回。Card not found.");return}
-  const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);
+  const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);put("dd-member-no",m.no||"");
   A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 积分卡</b><small>DONG DONG REWARDS</small></div></div>
   <div class="who"><b>${esc(m.name)}</b><span>${esc(m.no)}</span></div><div class="bc"><svg id="bcs"></svg><p>${esc(m.no)}</p></div></div>
   <div class="box"><div class="bal">${p}<small>分 pts</small></div>
