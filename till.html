@@ -208,26 +208,46 @@ $("#csv").onclick=()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);if(b.dataset.t==="earn")$("#q").focus()});
 
-/* 没有扫码枪时：用手机摄像头扫客人手机或单子上的会员条码。安卓 Chrome 用自带识别；iPhone 等不支持的，自动加载 ZXing 识别库 */
-(function(){const b=$("#cam");let st=null,run=false,zx=null;const ov=document.createElement("div");
-ov.style.cssText="position:fixed;inset:0;background:#000d;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:600 16px sans-serif";
-ov.innerHTML='<video playsinline muted autoplay style="width:92vw;max-width:480px;border-radius:14px;background:#000"></video><div>把会员条码对准框里（横着对准）</div><button class="btn" style="background:#fff;color:#17281e">关闭</button>';
-document.body.appendChild(ov);const v=ov.querySelector("video");
-const stop=()=>{run=false;ov.style.display="none";try{zx&&zx.reset()}catch(e){}if(st){st.getTracks().forEach(t=>t.stop());st=null}};ov.querySelector("button").onclick=stop;
-const hit=raw=>{const c=String(raw||"").trim().toUpperCase();if(!/^DD[0-9A-Z]{8}$/.test(c))return false;stop();if(navigator.vibrate)navigator.vibrate(80);$("#q").value=c;search();return true};
+/* 没有扫码枪时：用手机摄像头扫客人手机或单子上的会员条码（条形码或二维码都行）。
+   先打开摄像头，再选识别方式：安卓 Chrome 用自带识别；iPhone 等用 ZXing，自己逐帧截中间一块来认（不依赖 ZXing 自带的取景，iPhone 上更稳）。 */
+(function(){const b=$("#cam");let st=null,run=false;const ov=document.createElement("div");
+ov.style.cssText="position:fixed;inset:0;background:#000e;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font:600 16px sans-serif;padding:16px";
+ov.innerHTML='<div style="position:relative;width:92vw;max-width:480px"><video playsinline muted autoplay style="width:100%;border-radius:14px;background:#000;display:block"></video><i style="position:absolute;left:6%;right:6%;top:30%;bottom:30%;border:3px solid #ffd76a;border-radius:10px;box-shadow:0 0 0 999px #0006"></i></div><div>把会员条码或二维码放进黄框里，离远一点、拿稳</div><div class="st" style="font:500 13px sans-serif;opacity:.75">正在打开摄像头…</div><button class="btn" style="background:#fff;color:#17281e">关闭</button>';
+document.body.appendChild(ov);const v=ov.querySelector("video"),stx=ov.querySelector(".st");
+v.setAttribute("playsinline","");v.muted=true;
+const stop=()=>{run=false;ov.style.display="none";if(st){st.getTracks().forEach(t=>t.stop());st=null}v.srcObject=null};ov.querySelector("button").onclick=stop;
+const hit=raw=>{let c=String(raw||"").trim().toUpperCase();const m=c.match(/DD[0-9A-Z]{8}/);if(!m)return false;c=m[0];stop();if(navigator.vibrate)navigator.vibrate(80);$("#q").value=c;search();return true};
 const loadZX=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+/* 截取画面：mode 0 = 中间横条（对应黄框），1 = 整个画面，2 = 中间横条转 90 度（手机竖着拿条码时） */
+const grab=mode=>{const W=v.videoWidth,H=v.videoHeight;if(!W||!H)return null;
+ let sx=0,sy=0,sw=W,sh=H;if(mode!==1){sx=W*.06;sw=W*.88;sy=H*.25;sh=H*.5}
+ const k=Math.min(1,1100/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k);
+ if(mode===2){cv.width=h;cv.height=w;cx.save();cx.translate(h/2,w/2);cx.rotate(Math.PI/2);cx.drawImage(v,sx,sy,sw,sh,-w/2,-h/2,w,h);cx.restore()}
+ else{cv.width=w;cv.height=h;cx.drawImage(v,sx,sy,sw,sh,0,0,w,h)}return cv};
 b.onclick=async()=>{
- if("BarcodeDetector" in window){let det;try{det=new BarcodeDetector({formats:["code_128","qr_code"]})}catch(e){det=new BarcodeDetector()}
-  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){say("没有摄像头权限：请在浏览器设置里允许摄像头");return}
-  v.srcObject=st;await v.play();ov.style.display="flex";run=true;
-  const tick=async()=>{if(!run)return;try{const r=await det.detect(v);if(r.some(x=>hit(x.rawValue)))return}catch(e){}setTimeout(tick,180)};tick();return}
- b.disabled=true;say("正在打开摄像头…",1);
- try{await loadZX()}catch(e){b.disabled=false;say("扫码工具没加载上，请检查网络，或输入手机号后4位",0);return}
- b.disabled=false;say("",1);
- try{const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.QR_CODE]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
-  zx=new ZXing.BrowserMultiFormatReader(H);ov.style.display="flex";run=true;
-  await zx.decodeFromConstraints({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}},v,(res)=>{if(run&&res)hit(res.getText())});
- }catch(e){stop();say("打不开摄像头："+(e&&e.name==="NotAllowedError"?"请在 设置 → Safari → 相机 里选「允许」":(e.message||e)),0)}};
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("这个浏览器不能用摄像头：iPhone 请用 Safari 打开积分站",0);return}
+ ov.style.display="flex";stx.textContent="正在打开摄像头…";
+ try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}})}
+ catch(e){stop();say(e&&e.name==="NotAllowedError"?"没有摄像头权限：iPhone 在 设置 → Safari → 相机 里选「允许」，再刷新积分站":"打不开摄像头："+(e.message||e),0);return}
+ v.srcObject=st;try{await v.play()}catch(e){}
+ try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+ run=true;
+ let det=null;
+ if("BarcodeDetector" in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes("code_128"))det=new BarcodeDetector({formats:["code_128","qr_code"].filter(x=>f.includes(x))})}catch(e){det=null}}
+ if(det){stx.textContent="正在识别…（手机自带识别）";
+  const tick=async()=>{if(!run)return;try{const r=await det.detect(v);if(r.some(x=>hit(x.rawValue)))return}catch(e){}setTimeout(tick,150)};tick();return}
+ stx.textContent="正在加载识别工具…";
+ try{await loadZX()}catch(e){stop();say("扫码工具没加载上，请检查网络，或直接输入手机号后 4 位",0);return}
+ if(!run)return;
+ const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.QR_CODE]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ const rd=new ZXing.MultiFormatReader();rd.setHints(H);let n=0;
+ const tryOne=mode=>{const c=grab(mode);if(!c)return null;
+  try{const bm=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));return rd.decode(bm,H).getText()}catch(e){return null}finally{try{rd.reset()}catch(e){}}};
+ const tick=()=>{if(!run)return;n++;stx.textContent="正在识别…（第 "+n+" 次）";
+  const t=tryOne(n%3===0?1:n%3===1?0:2);if(t&&hit(t))return;
+  setTimeout(tick,60)};
+ setTimeout(tick,300)};
 })();
 </script>
 </body>
