@@ -120,7 +120,7 @@ $("#qb").onclick=search;$("#q").onkeydown=e=>{if(e.key==="Enter"){e.preventDefau
 const CATS=[["shop","🛒 购物","店里或网上买东西（网单按实际收到的钱积分）"],["store","🧳 寄存","寄存费可以积分，也可以用积分抵"],["fwd","✈️ 国际转运","转运费可以积分，也可以用积分抵"],["air","🚗 接送机","接送机费可以积分，也可以用积分抵"],["post","📦 快递运费","快递运费不积分；商品部分请选「购物」"]];
 let curCat="shop";
 /* 积分抵扣条码：SamTouch 里「积分抵扣 Points discount」商品（-£1.00）的条码。小德子建好后填这里；空着就只提示手动减钱 */
-const PTS_CODE="";const catName=()=>CATS.find(c=>c[0]===curCat)[1].replace(/^\S+\s/,"");
+const PTS_CODE="2000000002620";const catName=()=>CATS.find(c=>c[0]===curCat)[1].replace(/^\S+\s/,"");
 function drawSel(){
  if(!sel){$("#sel").innerHTML="";return}
  const m=sel,can=Math.floor(m.points/100);
