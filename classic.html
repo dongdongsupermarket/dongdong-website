@@ -4562,7 +4562,9 @@ function offerPush(force){if(!pushOK||VAPID.startsWith("__")||ls.get("dd-push")|
 function offerInstall(){if(standalone()||!mobile||ls.get("dd-app-inst")||recently("install"))return;const n=+ls.get("dd-app-n")||0;if(n>=3)return;if(showBar("install"))ls.set("dd-app-n",String(n+1))}
 function tick(tries){if(document.getElementById("ddkp")){if(tries<90)setTimeout(()=>tick(tries+1),2000);return}
  if(standalone())offerPush(false);else offerInstall()}
-if(ON)setTimeout(()=>tick(0),6000);
+/* 海报二维码带 ?app：扫进来就马上提示安装（不等、不算次数） */
+const fromPoster=/[?&]app(=|&|$)/.test(location.search);
+if(ON){if(fromPoster&&!standalone()){const k=document.getElementById("ddkp");if(k)k.remove();setTimeout(()=>{if(!showBar("install")&&isIOS)iosSheet(false)},1200)}else setTimeout(()=>tick(0),6000);}
 
 /* 页脚：随时可以装 App / 开通知 */
 function foot(){const f=document.querySelector("footer .wrap");if(!f)return;let el=document.getElementById("ddappf");if(!el){el=document.createElement("div");el.id="ddappf";el.className="ddappf";f.insertBefore(el,f.children[2]||null)}
