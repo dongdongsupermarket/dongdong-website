@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>東東收银积分站</title>
+<meta name="theme-color" content="#1f4d37">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--g:#1f4d37;--g2:#17281e;--gold:#d6b25e;--cream:#f7f1e3;--card:#fffdf7;--ink:#17281e;--mute:#5d6b61;--line:#e3dac3;--red:#c0262d;--ok:#2e7d4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+.top{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top b{font-size:17px}.top button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:6px 10px;font:14px inherit}
+.tabs{display:flex;gap:6px;padding:10px 16px 0;max-width:720px;margin:0 auto}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px calc(30px + env(safe-area-inset-bottom))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+input,select{font:18px inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+.btn{border:0;border-radius:14px;background:var(--g);color:#fff;font:700 18px inherit;padding:14px 16px;cursor:pointer;white-space:nowrap}
+.btn.gold{background:var(--gold);color:var(--g2)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4}
+.big{font-size:22px;padding:18px;width:100%}
+.mem{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--cream);border-radius:14px;padding:12px 14px}
+.mem b{font-size:20px}.pts{font:900 34px/1 serif;color:var(--red);text-align:right}.pts small{display:block;font:500 13px sans-serif;color:var(--mute);margin-top:4px}
+.list div{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg{min-height:26px;margin-top:10px;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi div{background:var(--cream);border-radius:12px;padding:10px 12px}.kpi b{display:block;font:900 26px serif;color:var(--g)}.kpi span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><b>東東收银积分站</b><span id="who"></span></div>
+
+<div class="wrap" id="login" hidden><div class="box"><h2>员工登录</h2>
+<form id="lf"><label for="le">账号</label><input id="le" type="email" value="till@dongdong.co.uk" autocomplete="username">
+<label for="lp">密码</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="btn big" style="margin-top:14px">登录</button><div class="msg bad" id="lm"></div></form>
+<p class="note">这台手机登录一次后会记住，不用每次输入。</p></div></div>
+
+<div id="main" hidden>
+<div class="tabs"><button data-t="earn" class="on">积分</button><button data-t="join">帮客人入会</button><button data-t="admin">后台</button></div>
+<div class="wrap">
+
+<section data-p="earn">
+<div class="box"><div class="row"><input id="q" placeholder="扫码 / 手机号 / 会员号 / 名字" autocomplete="off" enterkeyhint="search"><button class="btn" id="qb">找</button></div>
+<div class="list" id="hits"></div><div id="sel"></div><div class="msg" id="msg"></div></div>
+<div class="box"><h2>刚才的记录</h2><div class="list" id="recent"><p class="note">还没有</p></div></div>
+</section>
+
+<section data-p="join" hidden><div class="box"><h2>帮客人入会</h2>
+<p class="note" style="margin-top:0">给不用手机或不会扫码的客人登记。以后结账报手机号就能积分。</p>
+<form id="jf"><label for="jn">名字</label><input id="jn" required maxlength="40">
+<label for="jp">手机号</label><input id="jp" required inputmode="tel" placeholder="07…">
+<p class="note">请先口头告诉客人：店里只用名字和手机号做积分和通知，可以随时要求删除。客人同意再登记。</p>
+<button class="btn big">登记入会</button><div class="msg" id="jm"></div></form></div></section>
+
+<section data-p="admin" hidden>
+<div class="box"><h2>概况</h2><div class="kpi" id="kpi"></div>
+<button class="btn ghost" id="csv" style="margin-top:12px;width:100%">导出会员名单（Excel 可打开）</button><p class="note">建议每个月导出一份存在电脑里备份。</p></div>
+<div class="box"><h2>会员</h2><input id="aq" placeholder="搜名字 / 手机 / 会员号"><div class="scroll"><table><thead><tr><th>会员号</th><th>名字</th><th>手机</th><th>积分</th><th>上次来</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="box"><h2>最近流水</h2><div class="scroll"><table><thead><tr><th>时间</th><th>会员</th><th>动作</th><th>员工</th></tr></thead><tbody id="lg"></tbody></table></div></div>
+</section>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,onSnapshot,runTransaction,writeBatch,query,orderBy,limit,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AB="23456789ABCDEFGHJKLMNPQRSTUVWXYZ",rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%32]).join("");
+const normPhone=s=>{let d=String(s).replace(/\D/g,"");if(d.startsWith("44")&&d.length===12)d="0"+d.slice(2);if(d.length===10&&d[0]==="7")d="0"+d;return d};
+const pad=n=>String(n).padStart(2,"0");
+const ds=t=>{if(!t)return"";const d=t.toDate?t.toDate():t;return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
+const dt=t=>{if(!t)return"";const d=t.toDate?t.toDate():t;return ds(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
+let M=[],L=[],sel=null,me="",undoStack=[];
+const say=(t,ok)=>{const e=$("#msg");e.textContent=t;e.className="msg "+(ok?"ok":"bad")};
+
+onAuthStateChanged(auth,u=>{
+ $("#login").hidden=!!u;$("#main").hidden=!u;
+ if(!u){$("#who").innerHTML="";return}
+ me=(u.email||"").split("@")[0];
+ $("#who").innerHTML=`<button id="lo">${esc(me)} · 退出</button>`;$("#lo").onclick=()=>signOut(auth);
+ onSnapshot(collection(db,"members"),s=>{M=s.docs.map(d=>({t:d.id,...d.data()}));if(sel){sel=M.find(m=>m.t===sel.t)||null;drawSel()}admin()},e=>say("读取会员失败："+e.code,0));
+ onSnapshot(query(collection(db,"log"),orderBy("at","desc"),limit(40)),s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));recent();admin()},()=>{});
+ setTimeout(()=>$("#q").focus(),300);
+});
+$("#lf").onsubmit=async e=>{e.preventDefault();$("#lm").textContent="";try{await signInWithEmailAndPassword(auth,$("#le").value.trim(),$("#lp").value)}catch(err){$("#lm").textContent="登录失败，请检查账号密码（"+err.code+"）"}};
+
+function find(raw){
+ const q=raw.trim();if(!q)return[];
+ const up=q.toUpperCase().replace(/\s/g,""),dig=q.replace(/\D/g,"");
+ const ex=M.filter(m=>m.no===up);if(ex.length)return ex;
+ if(dig.length>=4&&dig.length===q.replace(/\s/g,"").length){const p=normPhone(dig);return M.filter(m=>m.phone===p||m.phone.endsWith(dig))}
+ const lo=q.toLowerCase();return M.filter(m=>m.name.toLowerCase().includes(lo)||m.no.includes(up));
+}
+function search(){const r=find($("#q").value);$("#hits").innerHTML="";
+ if(!r.length){sel=null;drawSel();say("没找到这位客人，可以去「帮客人入会」登记",0);return}
+ if(r.length===1){pick(r[0]);return}
+ sel=null;drawSel();say("找到 "+r.length+" 位，点一下选择",1);
+ $("#hits").innerHTML=r.slice(0,20).map(m=>`<div data-t="${m.t}"><span><b>${esc(m.name)}</b> <span class="note">${esc(m.no)}</span></span><span>${esc(m.phone.slice(-4))} · ${m.points} 分</span></div>`).join("");
+ $$("#hits div").forEach(d=>d.onclick=()=>pick(M.find(m=>m.t===d.dataset.t)));
+}
+function pick(m){sel=m;$("#hits").innerHTML="";$("#q").value="";say("",1);drawSel();setTimeout(()=>$("#amt")&&$("#amt").focus(),50)}
+$("#qb").onclick=search;$("#q").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();search()}};
+
+function drawSel(){
+ if(!sel){$("#sel").innerHTML="";return}
+ const m=sel,can=Math.floor(m.points/100);
+ $("#sel").innerHTML=`<div class="mem" style="margin-top:12px"><div><b>${esc(m.name)}</b><div class="note">${esc(m.no)} · 尾号 ${esc(m.phone.slice(-4))}</div></div><div class="pts">${m.points}<small>可抵 £${can}</small></div></div>
+ <label for="amt">小票金额 £</label><div class="row"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例：36.80"><button class="btn" id="earn" disabled>积分</button></div>
+ <label for="use">用积分抵扣</label><div class="row"><select id="use">${can?[...Array(can)].map((_,i)=>`<option value="${i+1}">${(i+1)*100} 分 = £${i+1}</option>`).join(""):`<option value="0">不够 100 分</option>`}</select><button class="btn gold" id="red" ${can?"":"disabled"}>抵扣</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" id="undo" ${undoStack.length?"":"disabled"} style="flex:1">撤销上一步</button><button class="btn ghost" id="done" style="flex:1">换下一位</button></div>`;
+ const a=$("#amt"),b=$("#earn");
+ a.oninput=()=>{const k=Math.floor(+a.value||0);b.disabled=!k;b.textContent=k?`积 ${k} 分`:"积分"};
+ a.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)b.click()};
+ b.onclick=()=>{const amt=+a.value,k=Math.floor(amt);if(k>2000&&!confirmBig(k))return;change(m,k,`消费 £${amt.toFixed(2)}`,amt)};
+ $("#red").onclick=()=>{const k=+$("#use").value;if(k)change(m,-k*100,`抵扣 £${k}.00`,0)};
+ $("#undo").onclick=undo;$("#done").onclick=()=>{sel=null;drawSel();say("",1);$("#q").focus()};
+}
+let bigOk=0;function confirmBig(k){if(bigOk===k){bigOk=0;return true}bigOk=k;say(`金额很大（${k} 分），确认没输错就再按一次「积分」`,0);return false}
+
+async function change(m,pts,note,amt){
+ const btns=$$("#sel .btn");btns.forEach(x=>x.disabled=true);
+ const mref=doc(db,"members",m.t),tref=doc(collection(db,"members",m.t,"tx")),lref=doc(collection(db,"log"));
+ try{
+  const after=await runTransaction(db,async tr=>{const s=await tr.get(mref);const cur=s.data().points||0;
+   if(cur+pts<0)throw new Error("积分不够");
+   tr.update(mref,{points:cur+pts,last:serverTimestamp()});
+   tr.set(tref,{pts,note,amount:amt||0,at:serverTimestamp(),by:me});
+   tr.set(lref,{t:m.t,no:m.no,name:m.name,pts,note,amount:amt||0,at:serverTimestamp(),by:me,tx:tref.id});
+   return cur+pts});
+  undoStack.push({t:m.t,no:m.no,name:m.name,pts,note,tx:tref.id,log:lref.id});
+  say(pts>0?`${m.name} 积了 ${pts} 分，现在 ${after} 分`:`已抵扣，请在收银机上减 £${-pts/100}.00。${m.name} 剩 ${after} 分`,1);
+ }catch(e){say("没成功："+(e.message||e.code),0)}
+ drawSel();
+}
+async function undo(){
+ const u=undoStack.pop();if(!u)return;
+ const mref=doc(db,"members",u.t);
+ try{await runTransaction(db,async tr=>{const s=await tr.get(mref);const cur=s.data().points||0;
+   tr.update(mref,{points:cur-u.pts});
+   tr.delete(doc(db,"members",u.t,"tx",u.tx));
+   tr.set(doc(collection(db,"log")),{t:u.t,no:u.no,name:u.name,pts:-u.pts,note:"撤销："+u.note,amount:0,at:serverTimestamp(),by:me})});
+  say("已撤销："+u.name+" "+u.note,1)}catch(e){undoStack.push(u);say("撤销失败："+(e.message||e.code),0)}
+ drawSel();
+}
+function recent(){const r=L.filter(x=>x.by===me).slice(0,8);
+ $("#recent").innerHTML=r.length?r.map(x=>`<div><span>${esc(x.name)} <span class="note">${dt(x.at).slice(11)}</span></span><span>${x.pts>0?"+":""}${x.pts} 分 · ${esc(x.note)}</span></div>`).join(""):`<p class="note">还没有</p>`}
+
+$("#jf").onsubmit=async e=>{e.preventDefault();const name=$("#jn").value.trim(),phone=normPhone($("#jp").value),jm=$("#jm");
+ if(phone.length<10){jm.className="msg bad";jm.textContent="手机号不对";return}
+ const ex=M.find(m=>m.phone===phone);if(ex){jm.className="msg bad";jm.textContent=`这个号码已经是会员：${ex.name}（${ex.no}）`;return}
+ const t=rnd(24),no="DD"+rnd(8),b=writeBatch(db);
+ b.set(doc(db,"members",t),{no,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:me});b.set(doc(db,"phones",phone),{t});
+ try{await b.commit();jm.className="msg ok";jm.textContent=`登记好了：${name}，会员号 ${no}。以后结账报手机号就行。`;$("#jf").reset()}catch(err){jm.className="msg bad";jm.textContent="没成功："+err.code}};
+
+function admin(){
+ const tot=M.reduce((s,m)=>s+(m.points||0),0),today=ds(new Date()),tl=L.filter(x=>dt(x.at).startsWith(today));
+ $("#kpi").innerHTML=[[M.length,"会员"],[tot,"未用积分"],["£"+(tot/100).toFixed(2),"相当于欠客人"],[tl.filter(x=>x.pts>0).reduce((s,x)=>s+x.pts,0),"今天积出的分"]].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ const q=($("#aq").value||"").trim().toLowerCase();
+ const rows=M.filter(m=>!q||(m.name+m.phone+m.no).toLowerCase().includes(q)).sort((a,b)=>(b.last?.seconds||0)-(a.last?.seconds||0)).slice(0,200);
+ $("#tb").innerHTML=rows.map(m=>`<tr><td>${esc(m.no)}</td><td>${esc(m.name)}</td><td>${esc(m.phone)}</td><td>${m.points}</td><td>${ds(m.last)}</td></tr>`).join("");
+ $("#lg").innerHTML=L.slice(0,30).map(x=>`<tr><td>${dt(x.at)}</td><td>${esc(x.name)}</td><td>${x.pts>0?"+":""}${x.pts} · ${esc(x.note)}</td><td>${esc(x.by)}</td></tr>`).join("");
+}
+$("#aq").oninput=admin;
+$("#csv").onclick=()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const csv="﻿"+[["会员号","名字","手机","积分","入会日期","上次来"].map(q).join(","),...M.map(m=>[m.no,m.name,"'"+m.phone,m.points,ds(m.created),ds(m.last)].map(q).join(","))].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`东东会员_${ds(new Date()).replace(/\//g,"-")}.csv`;a.click()};
+
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);if(b.dataset.t==="earn")$("#q").focus()});
+</script>
+</body>
+</html>

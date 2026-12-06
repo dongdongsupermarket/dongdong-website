@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>東東会员积分 · Dong Dong Rewards</title>
+<meta name="theme-color" content="#1f4d37">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<style>
+:root{--g:#1f4d37;--g2:#17281e;--gold:#d6b25e;--cream:#f7f1e3;--card:#fffdf7;--ink:#17281e;--mute:#5d6b61;--line:#e3dac3;--red:#c0262d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:440px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.hd{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px #17281e33}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--g2);display:grid;place-items:center;font:900 24px/1 serif}
+.brand b{font-size:18px}.brand small{display:block;color:var(--gold);font-size:12px;letter-spacing:.06em}
+.who{display:flex;justify-content:space-between;align-items:end;margin-top:16px;gap:10px}.who b{font-size:21px}.who span{opacity:.85;font-size:14px}
+.bc{background:#fff;border-radius:12px;margin-top:14px;padding:10px 10px 6px;text-align:center}
+.bc svg{width:100%;height:82px;display:block}
+.bc p{margin:2px 0 0;color:#111;font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.bal{font:900 56px/1 serif;color:var(--g)}.bal small{font:500 16px sans-serif;color:var(--mute);margin-left:6px}
+.worth{margin:8px 0 14px}.worth b{color:var(--red);font-size:20px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e8c97a)}
+.barl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.rule{font-size:14px;color:var(--mute);margin:12px 0 0}
+h2{font-size:17px;margin:0 0 8px}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.hist .p{font-weight:700;white-space:nowrap}.hist .p.plus{color:var(--g)}.hist .p.minus{color:var(--red)}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+input{width:100%;font:16px inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);margin:14px 0}.chk input{width:auto;margin-top:3px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--g);color:#fff;font:700 17px inherit;padding:15px;margin-top:6px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.msg{min-height:22px;margin-top:10px;font-size:14px}.msg.bad{color:var(--red)}
+.tip{font-size:13px;color:var(--mute);background:#fff8e6;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;margin-top:14px}
+.foot{text-align:center;font-size:12px;color:var(--mute);margin-top:18px}.foot a{color:var(--g)}
+.load{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="load">加载中… Loading…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,onSnapshot,writeBatch,collection,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"});
+const db=getFirestore(app);
+const $=s=>document.querySelector(s),A=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AB="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>AB[x%32]).join("")};
+const normPhone=s=>{let d=String(s).replace(/\D/g,"");if(d.startsWith("44")&&d.length===12)d="0"+d.slice(2);if(d.length===10&&d[0]==="7")d="0"+d;return d};
+const ds=t=>{if(!t)return"";const d=t.toDate?t.toDate():new Date(t);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let tok=new URLSearchParams(location.search).get("c")||get("dd-member");
+
+function join(msg=""){
+ A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 会员积分</b><small>DONG DONG REWARDS</small></div></div>
+ <p style="margin:14px 0 0">每消费 £1 积 1 分，满 100 分抵 £1。<br><span style="opacity:.85;font-size:14px">Earn 1 point per £1 · 100 points = £1 off</span></p></div>
+ <form class="box" id="jf"><h2>30 秒入会 · Join in 30 seconds</h2>
+ <label for="jn">名字 Name</label><input id="jn" required maxlength="40" autocomplete="name" placeholder="例：李明 / Li Ming">
+ <label for="jp">手机号 Mobile</label><input id="jp" required inputmode="tel" autocomplete="tel" placeholder="07…">
+ <div class="chk"><input type="checkbox" id="jc" required><label for="jc" style="margin:0">我同意東東超市保存我的名字和手机号，只用于会员积分和店里通知；可随时联系店里删除。<br>I agree Dong Dong may keep my name and mobile number for rewards and shop updates only. I can ask for them to be deleted at any time.</label></div>
+ <button class="btn" id="jb">入会 Join</button><div class="msg bad" id="jm">${esc(msg)}</div>
+ <div class="tip">已经是会员、换了手机？到收银台报手机号，员工帮你找回卡。<br>Already a member on a new phone? Ask at the till.</div></form>
+ <p class="foot">東東超市 Dong Dong Supermarket · 29–37 Beast Market, Huddersfield · <a href="/">dongdong.co.uk</a></p>`;
+ $("#jf").onsubmit=async e=>{e.preventDefault();const name=$("#jn").value.trim(),phone=normPhone($("#jp").value);
+  if(phone.length<10){$("#jm").textContent="请填正确的手机号 Please check your mobile number";return}
+  $("#jb").disabled=true;$("#jm").textContent="";
+  const t=rnd(24),no="DD"+rnd(8),b=writeBatch(db);
+  b.set(doc(db,"members",t),{no,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:"self"});
+  b.set(doc(db,"phones",phone),{t});
+  try{await b.commit();tok=t;put("dd-member",t);history.replaceState(null,"","?c="+t);card(true)}
+  catch(err){$("#jb").disabled=false;$("#jm").textContent=String(err.code||"").includes("permission")?"这个手机号已经入会了，请到收银台找回你的卡。This number is already a member — please ask at the till.":"网络有问题，请再试一次。Network error, please try again."}};
+}
+
+let unsub=[];
+function card(fresh){
+ unsub.forEach(f=>f());unsub=[];
+ if(!location.search.includes("c="))history.replaceState(null,"","?c="+tok);
+ unsub.push(onSnapshot(doc(db,"members",tok),s=>{
+  if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join("没找到这张卡，请重新入会或到收银台找回。Card not found.");return}
+  const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);
+  A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>東東超市 积分卡</b><small>DONG DONG REWARDS</small></div></div>
+  <div class="who"><b>${esc(m.name)}</b><span>${esc(m.no)}</span></div><div class="bc"><svg id="bcs"></svg><p>${esc(m.no)}</p></div></div>
+  <div class="box"><div class="bal">${p}<small>分 pts</small></div>
+  <div class="worth">${can?`可抵 <b>£${can}.00</b>，结账时告诉收银员<br><span style="font-size:14px;color:var(--mute)">Worth £${can}.00 — tell the cashier at checkout</span>`:`满 100 分就能抵 £1 <span style="font-size:14px;color:var(--mute)">· 100 pts = £1 off</span>`}</div>
+  <div class="bar"><i style="width:${r}%"></i></div><div class="barl"><span>再积 ${100-r} 分多抵 £1</span><span>${r}/100</span></div>
+  <p class="rule">结账时出示这个条码，或报手机号。每消费 £1 积 1 分。<br>Show this barcode or give your mobile number at the till. 1 point per £1.</p></div>
+  <div class="box"><h2>最近记录 Recent</h2><div class="hist" id="hist"><p class="rule" style="margin:0">还没有记录 No activity yet</p></div></div>
+  ${fresh?`<div class="tip"><b>入会成功！</b>把这个页面加到手机主屏幕，下次一点就打开。<br>iPhone：Safari 分享 → 添加到主屏幕；安卓：Chrome 菜单 → 添加到主屏幕。<br>Add this page to your home screen to open it quickly.</div>`:""}
+  <p class="foot">東東超市 Dong Dong Supermarket · <a href="/">dongdong.co.uk</a></p>`;
+  try{JsBarcode("#bcs",m.no,{format:"CODE128",displayValue:false,margin:0,height:82,width:2.4})}catch(e){}
+  drawHist();
+ },()=>{A.innerHTML=`<p class="load">网络有问题，请刷新。Network error — please refresh.</p>`}));
+ unsub.push(onSnapshot(query(collection(db,"members",tok,"tx"),orderBy("at","desc"),limit(15)),s=>{H=s.docs.map(d=>d.data());drawHist()},()=>{}));
+}
+let H=[];
+function drawHist(){const el=$("#hist");if(!el||!H.length)return;
+ el.innerHTML=H.map(x=>{const plus=x.pts>0;return `<div><span>${ds(x.at)}<br><small style="color:var(--mute)">${esc(x.note||"")}</small></span><span class="p ${plus?"plus":"minus"}">${plus?"+":""}${x.pts} 分</span></div>`}).join("")}
+
+tok?card(false):join();
+</script>
+</body>
+</html>
