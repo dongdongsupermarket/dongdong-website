@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Help · 使用帮助 — Dong Dong Supermarket 東東超市</title>
+<meta name="description" content="How to install the Dong Dong app, turn on alerts, join Dong Dong Rewards and order online. 如何安装東東 App、开启通知、办会员积分卡、网上下单。">
+<meta name="theme-color" content="#1f4d37">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#1f4d37;--g2:#17281e;--gold:#d6b25e;--gold2:#8a6d1f;--cream:#f7f1e3;--card:#fffdf7;--ink:#17281e;--mute:#5d6b61;--line:#e3dac3;--ok:#2e7d4f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+a{color:var(--g)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+/* 语言 */
+body.zh .le,body.en .lz{display:none}
+body.both .le.sub{display:block;color:var(--mute);font-size:.92em}
+.blk{display:block}
+/* 顶部 */
+.hero{background:linear-gradient(160deg,var(--g),var(--g2));color:#f7f1df;padding:18px 0 22px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar a.home{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700}
+.bar img{width:34px;height:34px;border-radius:9px}
+.lang{margin-left:auto;display:flex;border:1px solid #ffffff55;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#f7f1df;font:600 13px inherit;padding:6px 11px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--g2)}
+h1{font:800 30px/1.2 Georgia,"Noto Serif SC","Songti SC",serif;margin:18px 0 4px}
+.hero p{margin:0;opacity:.88}
+/* 导航 */
+nav{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+nav a{flex:0 0 auto;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+/* 区块 */
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font:800 22px/1.25 Georgia,"Noto Serif SC","Songti SC",serif;margin:0 0 4px;color:var(--g);display:flex;gap:10px;align-items:center}
+h2 i{font-style:normal;font-size:24px}
+.lead{color:var(--mute);margin:0 0 14px}
+.status{display:none;align-items:center;gap:8px;background:#e9f4ec;color:var(--ok);border-radius:12px;padding:9px 12px;font-weight:700;margin:0 0 14px;font-size:15px}
+.status.on{display:flex}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;font-weight:700;font-size:15px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--g);color:#fff;border-color:var(--g)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 14px 42px}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+ol.steps b{display:block}
+.note{background:#fff8e6;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;font-size:14px;color:#5a4a1c;margin:6px 0 0}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.rules div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.rules b{display:block;font:800 22px/1.1 Georgia,serif;color:var(--g)}
+.rules span{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:var(--g);color:#fff;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px;margin:6px 8px 0 0}
+.btn.alt{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.wa{background:#1f8f4e}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;gap:8px}
+summary:before{content:"＋";color:var(--gold2);font-weight:800}
+details[open] summary:before{content:"－"}
+details p{margin:6px 0 0 24px;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px}
+@media(max-width:420px){h1{font-size:26px}.rules b{font-size:19px}}
+</style>
+</head>
+<body class="both">
+<header class="hero"><div class="wrap">
+ <div class="bar"><a class="home" href="/"><img src="icon-192.png" alt="">東東超市 Dong Dong</a>
+  <div class="lang" role="group" aria-label="Language 语言"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="both">中/EN</button></div></div>
+ <h1><span class="lz">使用帮助</span><span class="le"> Help &amp; how-to</span></h1>
+ <p><span class="lz">装 App、开通知、积分卡、网上下单，一页看懂。</span><span class="le sub">Install the app, get alerts, collect points and order online — all on one page.</span></p>
+</div></header>
+
+<nav><div class="wrap">
+ <a href="#app">📲 <span class="lz">装 App</span><span class="le"> Get the app</span></a>
+ <a href="#alerts">🔔 <span class="lz">开通知</span><span class="le"> Alerts</span></a>
+ <a href="#points">⭐ <span class="lz">积分卡</span><span class="le"> Rewards</span></a>
+ <a href="#order">🛒 <span class="lz">网上下单</span><span class="le"> Order online</span></a>
+ <a href="#faq">❓ <span class="lz">常见问题</span><span class="le"> FAQ</span></a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="app">
+ <h2><i>📲</i><span><span class="lz">安装東東 App</span><span class="le"> Get the Dong Dong app</span></span></h2>
+ <p class="lead"><span class="lz">免费，不用去 App Store，几乎不占手机空间。装好后桌面上有東東图标，一点就开。</span><span class="le sub">Free, no app store needed, takes almost no space. You get a Dong Dong icon on your home screen.</span></p>
+ <div class="status" id="stApp">✓ <span><span class="lz">你现在就是在東東 App 里打开的，已经装好了。</span><span class="le"> You're already using the app.</span></span></div>
+ <div class="tabs" role="tablist"><button role="tab" data-os="ios">iPhone</button><button role="tab" data-os="and">Android <span class="lz">安卓</span></button></div>
+ <div data-pane="ios"><ol class="steps">
+  <li><b><span class="lz">用 Safari 打开 dongdong.co.uk</span><span class="le"> Open dongdong.co.uk in Safari</span></b><span class="lz">在微信里打开的，先点右上角「…」→「在浏览器打开」。</span><span class="le sub">If you opened it inside WeChat or Instagram, tap the menu and choose “Open in Safari” first.</span></li>
+  <li><b><span class="lz">点屏幕下方的「分享」按钮（方框加向上箭头）</span><span class="le"> Tap the Share button (square with an up arrow)</span></b></li>
+  <li><b><span class="lz">往下滑，点「添加到主屏幕」</span><span class="le"> Scroll down and tap “Add to Home Screen”</span></b></li>
+  <li><b><span class="lz">右上角点「添加」</span><span class="le"> Tap “Add” in the top corner</span></b><span class="lz">桌面上出现東東图标就好了。</span><span class="le sub">The Dong Dong icon appears on your home screen.</span></li>
+ </ol></div>
+ <div data-pane="and" hidden><ol class="steps">
+  <li><b><span class="lz">用 Chrome 打开 dongdong.co.uk</span><span class="le"> Open dongdong.co.uk in Chrome</span></b><span class="lz">在微信里打开的，先点右上角「…」→「在浏览器打开」。</span><span class="le sub">If you opened it inside WeChat or Instagram, choose “Open in browser” first.</span></li>
+  <li><b><span class="lz">屏幕下方出现「安装東東 App」就点「安装」</span><span class="le"> Tap “Install” on the bar at the bottom</span></b><span class="lz">没看到的话：点右上角 ⋮ →「安装应用」或「添加到主屏幕」。</span><span class="le sub">No bar? Tap ⋮ (top right) → “Install app” or “Add to Home screen”.</span></li>
+  <li><b><span class="lz">桌面上出现東東图标就好了</span><span class="le"> The Dong Dong icon appears on your home screen</span></b></li>
+ </ol></div>
+ <a class="btn" href="/?app"><span class="lz">去安装</span><span class="le"> Install now</span></a>
+</section>
+
+<section id="alerts">
+ <h2><i>🔔</i><span><span class="lz">开启通知</span><span class="le"> Turn on alerts</span></span></h2>
+ <p class="lead"><span class="lz">新货到了、有特价、App 专享优惠，第一时间告诉你。一周最多一两条，不打扰。</span><span class="le sub">Be first to hear about restocks, offers and app-only deals. Only one or two a week.</span></p>
+ <div class="status" id="stPush">✓ <span><span class="lz">这台手机已经开了通知。</span><span class="le"> Alerts are on for this phone.</span></span></div>
+ <ol class="steps">
+  <li><b><span class="lz">从桌面的東東图标打开 App</span><span class="le"> Open the app from the Dong Dong icon</span></b><span class="lz">iPhone 一定要从桌面图标打开才能开通知（需要 iOS 16.4 或以上）。</span><span class="le sub">On iPhone, alerts only work when you open the app from the home-screen icon (iOS 16.4 or later).</span></li>
+  <li><b><span class="lz">点底部的「开启通知」</span><span class="le"> Tap “Turn on alerts” at the bottom</span></b><span class="lz">没看到的话，滑到页面最下面也有这个按钮。</span><span class="le sub">You'll also find the button at the very bottom of the page.</span></li>
+  <li><b><span class="lz">手机问你是否允许通知，点「允许」</span><span class="le"> Tap “Allow” when your phone asks</span></b></li>
+ </ol>
+ <p class="note"><span class="lz">通知会按你的语言发：选了「中/EN」的收双语，中文手机收中文，英文手机收英文。</span><span class="le blk">Alerts come in your language: English phones get English, Chinese phones get Chinese, and “中/EN” gets both.</span></p>
+ <a class="btn" href="/?app"><span class="lz">打开 App 开通知</span><span class="le"> Open the app</span></a>
+</section>
+
+<section id="points">
+ <h2><i>⭐</i><span><span class="lz">東東会员积分卡</span><span class="le"> Dong Dong Rewards</span></span></h2>
+ <p class="lead"><span class="lz">入会免费，30 秒搞定。积分卡就在手机上，不怕丢。</span><span class="le sub">Free to join in 30 seconds. Your card lives on your phone, so you'll never lose it.</span></p>
+ <div class="status" id="stPts">✓ <span><span class="lz">这台手机上已经有你的积分卡。</span><span class="le"> Your card is on this phone.</span></span></div>
+ <div class="rules">
+  <div><b>£1 = 1</b><span><span class="lz">每消费 £1 积 1 分</span><span class="le"> 1 point per £1</span></span></div>
+  <div><b>100 = £1</b><span><span class="lz">100 分抵 £1</span><span class="le"> 100 points = £1 off</span></span></div>
+  <div><b><span class="lz">免费</span><span class="le">Free</span></b><span><span class="lz">入会免费</span><span class="le"> Free to join</span></span></div>
+ </div>
+ <ol class="steps">
+  <li><b><span class="lz">点下面「办积分卡」，或扫收银台的二维码</span><span class="le"> Tap “Get my card” below, or scan the code at the till</span></b></li>
+  <li><b><span class="lz">填名字和手机号，点「入会」</span><span class="le"> Enter your name and mobile, tap “Join”</span></b><span class="lz">你的积分卡和条码马上出来。</span><span class="le sub">Your card and barcode appear straight away.</span></li>
+  <li><b><span class="lz">结账时出示条码，或报手机号</span><span class="le"> At the till, show your barcode or give your mobile number</span></b><span class="lz">满 100 分就能用，按整 100 分抵扣，告诉收银员就行。</span><span class="le sub">From 100 points you can use them in whole hundreds — just tell the cashier.</span></li>
+ </ol>
+ <p class="note"><span class="lz">没有智能手机？到收银台报名字和手机号，员工帮你办，以后报手机号就能积分。以前在店里攒的旧积分，照样可以在店里使用。</span><span class="le blk">No smartphone? Ask at the till and we'll sign you up — then just give your mobile number. Points you collected before still work in store.</span></p>
+ <a class="btn" id="ptsBtn" href="member.html"><span class="lz">办积分卡</span><span class="le"> Get my card</span></a>
+</section>
+
+<section id="order">
+ <h2><i>🛒</i><span><span class="lz">网上下单</span><span class="le"> Order online</span></span></h2>
+ <p class="lead"><span class="lz">在网站或 App 里挑好商品，通过 WhatsApp 发给我们。</span><span class="le sub">Pick your items on the website or app and send the order to us on WhatsApp.</span></p>
+ <ol class="steps">
+  <li><b><span class="lz">把商品加进购物车</span><span class="le"> Add items to your basket</span></b></li>
+  <li><b><span class="lz">选怎么拿货</span><span class="le"> Choose how to get them</span></b><span class="lz">到店自取；本地送货：大学周边学生宿舍满 £15 免费，3 英里内满 £40 免费，3 英里以外运费 WhatsApp 商量；英国其他城市可以全英快递，运费 WhatsApp 咨询。</span><span class="le sub">Collect in store; local delivery: free to student halls near the university over £15, free within 3 miles over £40, further away ask us on WhatsApp; UK-wide delivery available — ask us for postage.</span></li>
+  <li><b><span class="lz">点「通过 WhatsApp 发送订单」</span><span class="le"> Send your order on WhatsApp</span></b><span class="lz">我们回复确认后订单才成立；缺货会先联系你。</span><span class="le sub">Your order is confirmed once we reply. If something's out of stock, we'll check with you first.</span></li>
+ </ol>
+ <a class="btn" href="/"><span class="lz">去逛逛</span><span class="le"> Start shopping</span></a>
+</section>
+
+<section id="faq">
+ <h2><i>❓</i><span><span class="lz">常见问题</span><span class="le"> FAQ</span></span></h2>
+ <details><summary><span class="lz">App 要钱吗？会不会占空间？</span><span class="le"> Does the app cost anything? Will it fill my phone?</span></summary><p><span class="lz">完全免费，几乎不占空间。它就是東東网站，打开就是最新的商品和价格。</span><span class="le blk">It's free and takes almost no space. It's our website on your home screen, always up to date.</span></p></details>
+ <details><summary><span class="lz">开了通知但没收到？</span><span class="le"> Alerts turned on but nothing arrives?</span></summary><p><span class="lz">iPhone 要从桌面图标打开 App 再开通知；看看手机「设置 → 通知 → 東東超市」是否打开、是否在专注/勿扰模式。通知有时要等一两分钟才到。</span><span class="le blk">On iPhone, turn alerts on from inside the home-screen app. Check Settings → Notifications → Dong Dong, and Focus / Do Not Disturb. Alerts can take a minute or two.</span></p></details>
+ <details><summary><span class="lz">不想收通知了怎么关？</span><span class="le"> How do I stop alerts?</span></summary><p><span class="lz">iPhone：设置 → 通知 → 東東超市 → 关闭。安卓：长按一条東東通知 → 关闭。或者直接删掉桌面上的東東图标。</span><span class="le blk">iPhone: Settings → Notifications → Dong Dong → off. Android: long-press a Dong Dong alert → turn off. Or just delete the app icon.</span></p></details>
+ <details><summary><span class="lz">换了手机，积分会不会没了？</span><span class="le"> New phone — will I lose my points?</span></summary><p><span class="lz">不会。积分存在店里的系统里，到收银台报手机号，员工帮你找回卡。</span><span class="le blk">No. Your points are stored with us — give your mobile number at the till and we'll find your card.</span></p></details>
+ <details><summary><span class="lz">我的个人信息安全吗？</span><span class="le"> What happens to my details?</span></summary><p><span class="lz">积分卡只保存名字和手机号，只用于积分和店里通知，不给第三方。通知不保存任何个人资料。要删除请联系 info@dongdong.co.uk 或到店说一声。</span><span class="le blk">Rewards keeps only your name and mobile number, used just for points and shop updates, never shared. Alerts store no personal details. To delete, email info@dongdong.co.uk or ask in store.</span></p></details>
+ <p style="margin:14px 0 0"><a class="btn wa" href="https://wa.me/447546185999?text=Hi%20Dong%20Dong%2C%20I%20have%20a%20question" target="_blank" rel="noopener"><span class="lz">还有问题？WhatsApp 问我们</span><span class="le"> More questions? WhatsApp us</span></a></p>
+</section>
+
+</main>
+<footer>東東超市 Dong Dong Supermarket · 29–37 Beast Market, Huddersfield HD1 1QF · <a href="/">dongdong.co.uk</a></footer>
+
+<script>
+(function(){
+ var ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+ var L=ls.get("dd-lang");if(L!=="zh"&&L!=="en"&&L!=="both")L=/^zh/i.test(navigator.language||"")?"zh":"en";
+ function setL(l){L=l;document.body.className=l;document.documentElement.lang=l==="en"?"en":"zh";document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===l)})}
+ setL(L);
+ document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){setL(b.dataset.l);ls.set("dd-lang",b.dataset.l)}});
+ var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function os(o){document.querySelectorAll("[data-os]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.os===o)});document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.dataset.pane!==o})}
+ os(/Android/i.test(ua)?"and":"ios");
+ document.querySelectorAll("[data-os]").forEach(function(b){b.onclick=function(){os(b.dataset.os)}});
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(standalone)document.getElementById("stApp").classList.add("on");
+ try{if("Notification" in window&&Notification.permission==="granted")document.getElementById("stPush").classList.add("on")}catch(e){}
+ var m=ls.get("dd-member");if(m){document.getElementById("stPts").classList.add("on");var b=document.getElementById("ptsBtn");b.href="member.html?c="+encodeURIComponent(m);b.innerHTML='<span class="lz">打开我的积分卡</span><span class="le"> Open my card</span>'}
+})();
+</script>
+</body>
+</html>
