@@ -2308,6 +2308,7 @@ const PRODUCTS_RAW=[
  {"c": "veg", "zh": "什锦辣椒", "en": "Yukon Mixed Bird's Eye Chillies", "spec": "80g", "price": 1.99, "unit": "/包 bag", "arr": "04/12/2026", "img": "img/hd4_yukon_birdseye80_o.jpg", "kw": "Yukon 什锦辣椒 小米椒 朝天椒 红辣椒 青辣椒 鸟眼辣椒 bird's eye chilli 6009665701844", "imgs": ["img/hd4_yukon_birdseye80.jpg"]},
 {"c": "veg", "zh": "虎皮青椒", "en": "Green Long Pepper", "price": 9.3, "unit": "/kg", "kg": true, "per": "每包约£3（约320g） approx. £3 per bag (320g)", "img": "img/hd_green_long_pepper.jpg", "arr": "17/11/2026"},
  {"c": "veg", "zh": "铁棍山药", "en": "Chinese Yam", "price": 6.95, "unit": "/kg", "img": "img/nw_veg_v14.jpg", "oos": true, "kg": true},
+ {"c": "veg", "zh": "淮山（真空包装）", "en": "Chinese Yam Huai Shan (Vacuum Packed)", "price": 6.5, "unit": "/kg", "kg": true, "img": "img/hd4_huaishan_vac.jpg", "arr": "08/12/2026", "arrNew": true, "kw": "淮山 山药 怀山 huaishan chinese yam nagaimo 真空"},
  {"c": "veg", "zh": "新鲜莲藕", "en": "Fresh Lotus Root", "price": 6.95, "unit": "/kg", "kg": true, "pc": 0.7, "per": "按根卖，每根约600–800g Sold per piece, approx. 600–800g", "img": "img/nw_veg_v15.jpg", "arr": "23/11/2026"},
  {"c": "veg", "zh": "金针菇", "en": "Enoki Mushroom", "spec": "200g", "price": 2.29, "unit": "/包 bag", "img": "img/nw_veg_v16.jpg", "oos": true},
  {"c": "veg", "zh": "清州 金针菇", "en": "Qing Zhou Enoki Mushroom", "spec": "100g", "price": 1.89, "unit": "/包 bag", "img": "img/hd4_qingzhou_enoki100.jpg", "arr": "04/12/2026", "kw": "金针菇 清州 enoki mushroom 8855718000017"},
@@ -2933,7 +2934,7 @@ function kitchenHTML(){if(!RECIPES.length)return `<section class="kbox"><h3>${B(
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-kcu],[data-kf]");if(!b)return;if(b.dataset.kf)KF[b.dataset.kf]=!KF[b.dataset.kf];else KCU=b.dataset.kcu;const g=document.getElementById("grid");if(g)g.innerHTML=kitchenHTML();const k=document.querySelector(".kcu");if(k){const on=k.querySelector(".kcub.on");if(on)k.scrollLeft=Math.max(0,on.offsetLeft-k.offsetLeft-40);if(k.getBoundingClientRect().top<0)k.scrollIntoView({block:"start"})}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-raddall]");if(!b)return;const r=RECIPES.find(x=>x.id===b.dataset.raddall);if(!r)return;let n=0;
   r.ing.forEach(x=>{const p=recP(x);if(!p||isOOS(p))return;const i=PRODUCTS.indexOf(p);if(!cart[i]){cart[i]=p.kg?kgDef(p):1;n++}});
-  try{localStorage.setItem("dd-cart4",JSON.stringify(cart))}catch(x){}const op=[...document.querySelectorAll(".recipe[open]")].map(d=>d.id);render();renderCart();op.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});const nb=document.querySelector('[data-raddall="'+r.id+'"]');if(nb)nb.textContent=n?(LANG==="en"?`Added ${n} items ✓`:`已加 ${n} 样 ✓`):(LANG==="en"?"Already in basket ✓":"都已经在购物车里了 ✓")});
+  saveCart();const op=[...document.querySelectorAll(".recipe[open]")].map(d=>d.id);render();renderCart();op.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});const nb=document.querySelector('[data-raddall="'+r.id+'"]');if(nb)nb.textContent=n?(LANG==="en"?`Added ${n} items ✓`:`已加 ${n} 样 ✓`):(LANG==="en"?"Already in basket ✓":"都已经在购物车里了 ✓")});
 const NOTICES=[
  // {tag:"新鲜蔬菜到货 Fresh veg",zh:"今天新到：上海青、大白菜、韭菜",en:"In today: pak choi, Chinese leaf, chives",until:"10/11/2026"},
 ];
@@ -4126,7 +4127,11 @@ const WA_NUMBER="447546185999"; // 07546 185999
 (function(){const bb=document.getElementById("betabar");if(!bb)return;let off=false;try{off=sessionStorage.getItem("betaX")==="1"}catch(e){}if(off)bb.hidden=true;
   document.getElementById("betaX").addEventListener("click",()=>{bb.hidden=true;try{sessionStorage.setItem("betaX","1")}catch(e){}});})();
 let cart={};
-try{cart=JSON.parse(localStorage.getItem("dd-cart4")||"{}")||{}}catch(e){cart={}}
+/* 购物车按「名字|规格|分类」保存（dd-cart5），不再按商品编号：以前按编号存（dd-cart4），网站一加新商品编号就整体后移，客人回来会看到「不是自己放的东西」。旧的 dd-cart4 不可靠，直接作废。 */
+const cartKey=p=>p.zh+"|"+(p.spec||"")+"|"+p.c;
+function saveCart(){try{const o={};for(const i in cart){const p=PRODUCTS[i];if(p&&cart[i]>0)o[cartKey(p)]=cart[i]}localStorage.setItem("dd-cart5",JSON.stringify(o))}catch(e){}}
+try{const sv=JSON.parse(localStorage.getItem("dd-cart5")||"{}")||{};const ix={};PRODUCTS.forEach((p,i)=>{ix[cartKey(p)]=i});for(const k in sv){const i=ix[k],n=+sv[k];if(i!=null&&n>0)cart[i]=n}}catch(e){cart={}}
+try{localStorage.removeItem("dd-cart4")}catch(e){}
 // 不到 £1 的价格显示为 p，例如 0.79 → 79p
 function money(n){n=Math.round(n*100)/100;return n<1?Math.round(n*100)+"p":"£"+n.toFixed(2);}
 // 售罄：商品加 "oos": true（或 "oos": "回货说明"，如 "周二"），网站显示"售罄"，不能加入购物车
@@ -4145,7 +4150,7 @@ function ctrl(i,style){const n=cart[i]||0;
     return `<a class="add oosbtn notify" href="https://wa.me/447546185999?text=${encodeURIComponent(t)}" target="_blank" rel="noopener"><span class="nn">${B("到货通知我","Notify me")}</span></a>`;}
   if(!n&&style==="add")return isPre(PRODUCTS[i])?`<button type="button" class="add preadd" data-add="${i}">${B("加入预订","Pre-order")}</button>`:`<button type="button" class="add" data-add="${i}">${B("加入购物车","Add")}</button>`;
   return `<div class="step"><button type="button" data-dec="${i}" aria-label="减少 Remove one">−</button><span>${PRODUCTS[i]&&PRODUCTS[i].kg?(PRODUCTS[i].pc?Math.round(n/PRODUCTS[i].pc)+" "+B("根","pc"):kgFmt(n)+" kg"):n}</span><button type="button" data-inc="${i}" aria-label="增加 Add one">+</button></div>`;}
-function setQty(i,n){if(n>0&&isOOS(PRODUCTS[i]))return;if(n<=0)delete cart[i];else cart[i]=n;try{localStorage.setItem("dd-cart4",JSON.stringify(cart))}catch(e){}render();renderCart();if(!$("zoom").hidden)renderZoom();}
+function setQty(i,n){if(n>0&&isOOS(PRODUCTS[i]))return;if(n<=0)delete cart[i];else cart[i]=n;saveCart();render();renderCart();if(!$("zoom").hidden)renderZoom();}
 let zi=-1;
 function renderZoom(){const p=PRODUCTS[zi];if(!p)return;
   const G=[p.img,...(p.imgs||[])].filter(Boolean);if(zk>=G.length)zk=0;const many=G.length>1;
@@ -4190,7 +4195,7 @@ const CLEAR_TXT='<span class="lz">🗑 清空购物车</span> <span class="le">C
 function resetClear(){const cb=$("clearCart");if(!cb)return;clearTimeout(resetClear.t);delete cb.dataset.armed;cb.classList.remove("armed");cb.innerHTML=CLEAR_TXT}
 document.addEventListener("click",e=>{const cb=e.target.closest&&e.target.closest("#clearCart");if(!cb)return;
   if(!cb.dataset.armed){cb.dataset.armed="1";cb.classList.add("armed");cb.innerHTML='<span class="lz">再点一次，确认清空</span> <span class="le">Tap again to clear</span>';clearTimeout(resetClear.t);resetClear.t=setTimeout(resetClear,3500);return}
-  cart={};try{localStorage.setItem("dd-cart4","{}")}catch(x){}resetClear();render();renderCart();});
+  cart={};saveCart();resetClear();render();renderCart();});
 const mode=()=>$("modeDelivery").checked?"delivery":"pickup";
 /* 会员积分：有积分卡的客人，下单消息自动带会员号 */
 (function(){try{const t=localStorage.getItem("dd-member");if(!t||localStorage.getItem("dd-member-no"))return;
