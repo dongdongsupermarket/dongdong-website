@@ -934,6 +934,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
         </div>
         <label class="fld"><span><span class="lz">姓名</span> <span class="le">Name</span> *</span><input id="fName" autocomplete="name"></label>
         <label class="fld"><span><span class="lz">电话</span> <span class="le">Phone</span> *</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例如 e.g. 07123 456789"></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted,#666)"><input type="checkbox" id="fRemember" checked style="width:auto;margin-top:2px"><span><span class="lz">记住我的资料，下次自动填好（只存在这部手机上）</span> <span class="le">Remember my details on this phone</span></span></label>
         <div id="deliveryFields" hidden style="display:grid;gap:10px">
           <fieldset class="area"><legend class="arealg"><span class="lz">送货区域</span> <span class="le">Delivery area</span> *</legend>
             <label><input type="radio" name="area" value="uni" id="areaUni"><span><span class="lz">哈德斯菲尔德大学周边学生宿舍</span><span class="le">Student accommodation near University of Huddersfield</span><small><span class="lz">满 £15 免费配送</span> <span class="le">Free delivery over £15</span></small></span></label>
@@ -4471,6 +4472,16 @@ function problem(){
   if(mode()==="delivery"&&(!$("fAddr").value.trim()||!$("fPost").value.trim()))return B("送货请填写地址和邮编。","Please enter your address and postcode for delivery.");
   return "";
 }
+/* ---------- 记住客人资料（只存在客人自己的手机上，店里看不到） ---------- */
+(function(){const K="dd-cust1",F=["fName","fPhone","fAddr","fPost","fPay"];
+  try{const d=JSON.parse(localStorage.getItem(K)||"null");
+    if(d){F.forEach(k=>{const e=$(k);if(e&&d[k]&&(k==="fPay"||!e.value))e.value=d[k]});
+      if(d.area){const r=document.querySelector('input[name="area"][value="'+d.area+'"]');if(r&&!area()){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}}
+    if(localStorage.getItem(K+"-off")==="1")$("fRemember").checked=false;}catch(e){}
+  const save=()=>{try{if(!$("fRemember").checked){localStorage.removeItem(K);localStorage.setItem(K+"-off","1");return}
+    localStorage.removeItem(K+"-off");const d={area:area()||""};F.forEach(k=>d[k]=$(k).value.trim());localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+  F.concat(["fRemember"]).forEach(k=>{const e=$(k);e&&e.addEventListener("change",save)});
+  document.querySelectorAll('input[name="area"]').forEach(r=>r.addEventListener("change",save));})();
 /* ---------- 网上满减活动 ----------
    每次活动加一行：from/until 写 dd/mm/yyyy（含当天），tiers 写 [满多少, 减多少]，可以多档。到期自动消失。
    saleCounts：已经特价的商品算不算进门槛（true 算 / false 不算）。预订鲜肉、批发不算。 */
