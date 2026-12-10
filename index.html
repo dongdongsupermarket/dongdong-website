@@ -602,6 +602,7 @@ legend{font-family:var(--en-display);font-size:13px;letter-spacing:.1em;text-tra
 .seg label:has(input:checked){border-color:var(--green);background:var(--t-veg)}
 .fld{display:grid;gap:4px;font-size:14px}
 .fld input,.fld textarea,.fld select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.fld input,.fld textarea,.fld select{font-size:16px}
 .fld textarea{min-height:60px;resize:vertical}
 .note{font-size:13px;color:var(--muted);margin:0}
 .err{color:var(--red);font-size:14px;margin:0}
@@ -932,7 +933,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
           <label><input type="radio" name="mode" value="delivery" id="modeDelivery"><span><span class="lz">送货上门</span><span class="lb"><br></span><span class="le en">Delivery</span></span></label>
         </div>
         <label class="fld"><span><span class="lz">姓名</span> <span class="le">Name</span> *</span><input id="fName" autocomplete="name"></label>
-        <label class="fld"><span><span class="lz">电话</span> <span class="le">Phone</span> *</span><input id="fPhone" type="tel" autocomplete="tel"></label>
+        <label class="fld"><span><span class="lz">电话</span> <span class="le">Phone</span> *</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例如 e.g. 07123 456789"></label>
         <div id="deliveryFields" hidden style="display:grid;gap:10px">
           <fieldset class="area"><legend class="arealg"><span class="lz">送货区域</span> <span class="le">Delivery area</span> *</legend>
             <label><input type="radio" name="area" value="uni" id="areaUni"><span><span class="lz">哈德斯菲尔德大学周边学生宿舍</span><span class="le">Student accommodation near University of Huddersfield</span><small><span class="lz">满 £15 免费配送</span> <span class="le">Free delivery over £15</span></small></span></label>
@@ -942,7 +943,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
           </fieldset>
           <p class="dmsg" id="dmsg" hidden></p>
           <label class="fld"><span><span class="lz">送货地址</span> <span class="le">Delivery address</span> *</span><textarea id="fAddr" autocomplete="street-address"></textarea></label>
-          <label class="fld"><span><span class="lz">邮编</span> <span class="le">Postcode</span> *</span><input id="fPost" autocomplete="postal-code"></label>
+          <label class="fld"><span><span class="lz">邮编</span> <span class="le">Postcode</span> *</span><input id="fPost" autocomplete="postal-code" autocapitalize="characters" placeholder="例如 e.g. HD1 3BX"></label>
           <label class="fld"><span><span class="lz">付款方式</span> <span class="le">Payment</span></span>
             <select id="fPay"><option value="现金 Cash">现金 Cash</option><option value="银行转账 Bank transfer">银行转账 Bank transfer</option><option value="人民币付款 RMB">人民币付款 RMB payment</option></select></label>
           <p class="note"><span class="lz">未满免费配送金额的订单不能送货，可以改为到店自取。送货时间会在 WhatsApp 上与您确认。</span><span class="le blk">Orders under the free-delivery amount can't be delivered, but you can collect them in store. We'll confirm the delivery time on WhatsApp.</span></p>
@@ -4425,7 +4426,7 @@ function buildMessage(){
   L.push("");
   if(it.some(x=>isAlc(x.p)))L.push("含须年满18岁商品（酒类/刀具/燃气罐），本人已年满18岁 Contains age-restricted items, I am 18 or over","");
   L.push(`方式 Method: ${d?"送货上门 Delivery":"到店自取 Collect in store"}`);
-  L.push(`姓名 Name: ${$("fName").value.trim()}`,`电话 Phone: ${$("fPhone").value.trim()}`);
+  L.push(`姓名 Name: ${$("fName").value.trim()}`,`电话 Phone: ${(v=>/^7\d{9}$/.test(v.replace(/\s/g,""))?"0"+v:v)($("fPhone").value.trim())}`);
   {let mn="";try{mn=localStorage.getItem("dd-member-no")||""}catch(e){}if(/^DD[0-9A-Z]{8}$/.test(mn))L.push(`会员号 Rewards no.: ${mn}`);}
   if(d&&area()){const a=DELIVERY[area()];L.push(`区域 Area: ${a.zh} ${a.en}`,`运费 Delivery fee: ${FEE_TBC(area())?"待商量 To be agreed":"免费 Free"}`);
     if(area()==="uk"&&coldItems().length)L.push(`⚠ 冻货/鲜货待商量 Chilled/frozen items to discuss: ${coldItems().map(x=>x.p.zh).join("、")}`);if(area()==="uk"&&localItems().length)L.push(`⚠ 只限 Huddersfield 送货或自取，不能快递 Huddersfield delivery/collection only: ${localItems().map(x=>x.p.zh).join("、")}`);}
