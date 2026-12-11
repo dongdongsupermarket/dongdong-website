@@ -2073,7 +2073,7 @@ const PRODUCTS_RAW=[
  {"c": "sausage", "zh": "Hang Fong Food 恒丰腊肠", "en": "Hang Fong Food Chinese Style Dried Pork Sausages", "spec": "454g", "price": 15.95, "img": "img/hd_hangfong_lachang454.jpg", "uk": true, "oos": true},
  {"c": "sausage", "zh": "Hang Fong Food 恒丰腊肉", "en": "Hang Fong Food Chinese Style Bacon (Dry Cured Belly Pork)", "price": 35, "unit": "/kg", "kg": true, "uk": true, "img": "img/hd4_hangfong_larou.jpg", "arr": "27/11/2026", "arrNew": true, "kw": "腊肉 臘肉 恒丰 恒豐 广式腊肉 五花腊肉 腊味 腊肉煲仔饭 chinese bacon chinese style bacon cured pork belly lap yuk lap yuk la rou larou cured meat hang fong"},
  {"c": "sausage", "zh": "双汇王中王火腿肠", "en": "Shuanghui WZW Ham Sausage", "spec": "240g", "price": 3.3, "img": "img/ph_sh_wzw240.jpg", "deal": {"type": "nfor", "tiers": [{"n": 2, "price": 6}], "group": "shuanghui2for6"}, "saleFrom": "11/12/2026"},
- {"c": "sausage", "zh": "双汇润口香甜王玉米肠", "en": "Shuanghui Sweet Corn Sausage", "spec": "240g", "price": 3.3, "was": 3.5, "img": "img/sw_sh_corn.jpg", "saleFrom": "19/11/2026", "deal": {"type": "nfor", "tiers": [{"n": 2, "price": 6}], "group": "shuanghui2for6"}},
+ {"c": "sausage", "zh": "双汇润口香甜王玉米肠", "en": "Shuanghui Sweet Corn Sausage", "spec": "240g", "price": 3.3, "was": 3.5, "img": "img/sw_sh_corn.jpg", "saleFrom": "11/12/2026", "deal": {"type": "nfor", "tiers": [{"n": 2, "price": 6}], "group": "shuanghui2for6"}},
  {"c": "sausage", "zh": "双汇泡面拍档香肠", "en": "Shuanghui Instant Noodle Partner Sausage", "spec": "240g（8 × 30g）", "price": 3.5, "img": "img/sw_sh_paomian.jpg"},
  {"c": "sausage", "zh": "双汇哈尔滨红肠", "en": "Shuanghui Harbin Sausage", "spec": "100g", "price": 3.95, "img": "img/nw_z5_06.jpg"},
  {"c": "sausage", "zh": "双汇肘花火腿", "en": "Shuanghui Pork Hock Ham", "spec": "200g", "price": 2.49, "was": 3.49, "img": "img5/z5_07.jpg", "saleFrom": "28/11/2026"},
@@ -2830,7 +2830,7 @@ const hasDeal=p=>!!(p.deal&&!p.kg&&!p.mp);
 const hasPromo=p=>onSale(p)||hasDeal(p);
 /* 降价 Price Drop（店主 05/12 定）：长期降价，不是特价。"pd"=降价前的价格，"pdd"=降价日期 dd/mm/yyyy；挂 4 周后自动不显示 */
 const DROP_DAYS=28;const isDrop=p=>{if(!p.pd||p.was||!(+p.pd>+p.price)||!p.pdd)return false;const [d,m,y]=String(p.pdd).split("/").map(Number);const t=(new Date(new Date().toDateString())-new Date(y,m-1,d))/864e5;return t>=0&&t<DROP_DAYS};
-/* 特价排序（店主 21/11 定）：首页特价滚动栏 = 最新推出的排前面；特价区 = 快到 BBD 的先，其余按省的百分比从大到小。
+/* 店主 11/12/2026 19:50：特价区和首页特价栏都按最新推出的排最上面（byNewest，按 saleFrom）。旧规则：首页特价滚动栏 = 最新推出的排前面；特价区 = 快到 BBD 的先，其余按省的百分比从大到小。
    加特价时给商品写 "saleFrom": "dd/mm/yyyy"（开始日期），SALE_NEW_DAYS 天内显示「新优惠」小标 */
 const SALE_NEW_DAYS=7;
 const promoPct=p=>onSale(p)?pct(p):(p.deal&&p.deal.type==="bxgy"&&p.deal.buy)?Math.round(p.deal.free/(p.deal.buy+p.deal.free)*100):0;
@@ -3215,7 +3215,7 @@ function renderWeb(){renderArr();const L=SHOW_WEB?PRODUCTS.filter(p=>p.web&&p.c!
 const SHOW_DEALS=true; /* 特价少于 3 样时自动不显示 */
 function dealCard(p){const i=PRODUCTS.indexOf(p),c=CATS.find(x=>x.id===p.c)||{};const sv=onSale(p)?p.was-p.price:0;
   return `<button type="button" class="pit dcard" data-zoom="${i}" aria-label="${p.zh} ${p.en}"><span class="pimg">${p.img?`<img src="${tsrc(p.img)}" alt="" loading="lazy">`:`<span class="glyph">${c.g||"食"}</span>`}${onSale(p)?`<span class="pctbadge">Save ${pct(p)}%</span>`:isDrop(p)?`<span class="pctbadge dropbadge">${B("降价","Price Drop")}</span>`:hasDeal(p)?`<span class="pctbadge">${B(dealText(p.deal)[0],dealText(p.deal)[1])}</span>`:""}${isSaleNew(p)?`<span class="pctbadge newmini salenew">${B("新优惠","NEW")}</span>`:""}</span><span class="pn"><span class="lz pnz">${p.zh}</span><span class="lb"> </span><span class="le pne">${p.en}</span>${spX(p)?" "+sp(p.spec):""}</span>${p.web?`<span class="dweb">${`<span class="lz">网上特价</span><span class="lb"><br></span><span class="le">Online deal</span>`}</span>`:""}<span class="pp dpp">${money(p.price)}</span>${onSale(p)?`<span class="dmeta dwasline">${B("原价","Was")} <s>${money(p.was)}</s></span>`:""}${p.bbd?`<span class="dmeta dbbd">BBD ${p.bbd}</span>`:""}</button>`;}
-function renderDeals(){renderWeb();let L=SHOW_DEALS?PRODUCTS.filter(hasPromo).filter(p=>!isOOS(p)&&!(p.web&&p.c==="bundle")&&!p.nostrip):[]; /* nostrip：特价但不进首页滚动栏，只在「特价」分类里 */L.sort((a,b)=>luLast(a,b)||byNewest(a,b));if(L.length<3)L=[];
+function renderDeals(){renderWeb();let L=SHOW_DEALS?PRODUCTS.filter(hasPromo).filter(p=>!isOOS(p)&&!(p.web&&p.c==="bundle")&&!p.nostrip):[]; /* nostrip：特价但不进首页滚动栏，只在「特价」分类里 */L.sort(byNewest);if(L.length<3)L=[];
   $("deals").hidden=!L.length;if(!L.length)return;
   $("dtitle").innerHTML=BS("特价","Special offer"," ");
   $("dstrip").innerHTML=L.map(dealCard).join("");}
@@ -4300,7 +4300,7 @@ function render(){
     :zone==="drop"?PRODUCTS.filter(isDrop)
     :zone==="new"?PRODUCTS.filter(isNew)
     :zone==="arr"?PRODUCTS.filter(isArr)
-    :PRODUCTS.filter(p=>inZone(p,zone)&&(cat==="all"||inCat(p,cat)))).slice().sort((a,b)=>q?0:((zone==="sale"?byBest(a,b):0)||(zone==="arr"?((isNew(b)?1:0)-(isNew(a)?1:0)):0))); /* 新到货区：新品排前，回货排后 */ /* 售罄排到最后（搜索时由 searchAll 排：同类有货→同类售罄→其他） */
+    :PRODUCTS.filter(p=>inZone(p,zone)&&(cat==="all"||inCat(p,cat)))).slice().sort((a,b)=>q?0:((zone==="sale"?byNewest(a,b):0)||(zone==="arr"?((isNew(b)?1:0)-(isNew(a)?1:0)):0))); /* 新到货区：新品排前，回货排后 */ /* 售罄排到最后（搜索时由 searchAll 排：同类有货→同类售罄→其他） */
   if(!q&&cat!=="all"&&subList(cat))list=arrangeSub(list,cat);else list=slotArrange(list);
   /* 店主 02/12：有货的排前面，售罄的一律放最后（顺序不变，只把售罄挪到后面） */
   list=list.filter(p=>!isOOS(p)).concat(list.filter(isOOS));
