@@ -782,6 +782,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
 .promohint.ok{background:#e3f1e8;color:#1f6b3c}
 .wend{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#b3261e;background:#fff1ec;border-radius:6px;padding:1px 6px;width:fit-content}
 .listmore{flex-wrap:wrap}.restcats{flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 4px 0;font-size:13px;color:#666;align-items:center}.restcat{border:1px solid #d9c9a8;background:#fffaf0;border-radius:16px;padding:5px 10px;font-size:13px;color:#333}.restcat small{color:#999}
+.ponote{grid-column:1/-1;margin:4px 2px 10px;padding:9px 12px;background:#fff7e0;border:1px solid #ecd9a0;border-radius:10px;font-size:14px;color:#5a4a1a}
 </style>
 
 <div class="promobar" id="promobar" hidden></div>
@@ -3760,7 +3761,7 @@ const SG_SYN=`上海青|小白菜|青江菜|小棠菜|油菜|上海白菜|bok ch
 腊肠|广式腊肠|腊香肠|lap cheong|lap chong|lapcheong|chinese sausage|cured sausage
 火腿肠|王中王|玉米肠|热狗肠|ham sausage|hot dog|hot dogs
 腊肉|cured pork|chinese bacon|lap yuk|cured meat
-皮蛋|松花蛋|松花皮蛋|变蛋|century egg|century eggs|preserved egg|thousand year egg|pidan
+松花皮蛋|松花蛋|~皮蛋|变蛋|century egg|century eggs|preserved egg|thousand year egg|pidan
 咸蛋|咸鸭蛋|salted egg|salted eggs|salted duck egg
 鹌鹑蛋|quail egg|quail eggs
 卤蛋|茶叶蛋|香卤鸡蛋|braised egg|tea egg|marinated egg
@@ -4229,8 +4230,12 @@ const CJK=/[㐀-鿿]/;
 function lev1(a,b,max){if(Math.abs(a.length-b.length)>max)return false;const m=a.length,n=b.length;let prev=Array.from({length:n+1},(_,j)=>j);
   for(let i=1;i<=m;i++){const cur=[i];let best=i;for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(cur[j]<best)best=cur[j];}if(best>max)return false;prev=cur;}return prev[n]<=max;}
 function wordsOf(p){if(!p._w){p._w=nameOf(p).split(/[^a-z0-9]+/).filter(Boolean);const c=CATS.find(x=>x.id===p.c)||{};const z=ZONES.find(x=>x.id===c.z)||{};p._cw=((c.en||"")+" "+(z.en||"")+" "+catKw(p)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);}return p._w;}
+/* 这些短词本身就是一个完整的英文词：只认整词，不当成别的词的开头（cod 不是 codonopsis，pear 不是 pearl） */
+const WHOLE=new Set("cod ice pan ham pea eel fig can bag tin pot jam nut pie rum oat rye ale bar gin pig cow hen bee fat dip mix red hot dry raw big new old tea egg oil bun soy yam wok cup jar box bit cut leg rib pear leek lime mint date kale plum clam tuna veal lard loaf malt wrap bean beef beer cake crab duck fish lamb meat milk pork rice salt soup wine corn".split(" "));
+/* 中文凑巧连在一起的字不算：虎皮蛋卷 不是 皮蛋 */
+const CJX={"皮蛋":/虎皮蛋/};const cjIn=(n,t)=>n.includes(t)&&!(CJX[t]&&CJX[t].test(n));
 function tokScore(p,t){const n=nameOf(p),h=hayOf(p);
-  if(CJK.test(t)||/[\uac00-\ud7af]/.test(t)){if(n.includes(t))return 3;const al=ALIAS[t];if(al&&al.some(a=>n.includes(a.toLowerCase())))return 2.5;
+  if(CJK.test(t)||/[\uac00-\ud7af]/.test(t)){if(cjIn(n,t))return 3;const al=ALIAS[t];if(al&&al.some(a=>cjIn(n,a.toLowerCase())))return 2.5;if(CJX[t]&&CJX[t].test(n))return 0;
     const G=_QG&&_QG.cj.get(t);if(G){sgExtra(p);if(p._sgi.some(gi=>G.has(gi)))return p._sgi.some(gi=>G.has(gi)&&p._sgh.has(gi))?2.8:2.4;}
     if(h.includes(t))return 1.5;return 0;}
   const W=wordsOf(p);
@@ -4238,7 +4243,7 @@ function tokScore(p,t){const n=nameOf(p),h=hayOf(p);
   if(p.vg&&((p.vg==="vegan"&&((t.length>=4&&"vegan".startsWith(t))||t==="plant"||t==="plant-based"))||(t.length>=7&&"vegetarian".startsWith(t))))return 2.8;
   if(W.includes(t)||W.some(w=>w===t+"s"||w===t+"es"))return 3;
   /* 英文短词（4 个字母以内）只是别的词的开头（pan→panda、pea→pearl、ham→hammer）：算弱匹配，有正经对上的就不显示 */
-  const pre=W.some(w=>w.startsWith(t));if(pre&&t.length>=5)return 2.6;
+  const pre=!WHOLE.has(t)&&W.some(w=>w.startsWith(t));if(pre&&t.length>=4)return t.length>=5?2.6:2;
   const G=_QG&&_QG.lat.get(sgStem(t));if(G){sgExtra(p);if(p._sgi.some(gi=>G.has(gi)))return p._sgi.some(gi=>G.has(gi)&&p._sgh.has(gi))?2.5:2.2;}
   const HW=hwOf(p);if(HW.has(t))return 2.2;
   if(t.length>=4&&t.endsWith("s")&&HW.has(t.slice(0,-1)))return 2.1;
@@ -4248,7 +4253,7 @@ function tokScore(p,t){const n=nameOf(p),h=hayOf(p);
   if(al.some(a=>n.includes(a.toLowerCase())))return 2.4;
   if(t.length>=4&&t.endsWith("s")&&W.some(w=>w.startsWith(t.slice(0,-1))))return 2.4;
   if(t.length>=5&&n.includes(t))return 1.5;
-  if(t.length>=4&&W.some(w=>{if(w.length<t.length)return false;const v=w.slice(0,t.length);if(v===t)return false;let d=[];for(let k=0;k<t.length;k++)if(t[k]!==v[k])d.push(k);return d.length===2&&d[1]===d[0]+1&&t[d[0]]===v[d[1]]&&t[d[1]]===v[d[0]];}))return 1.8;
+  if(t.length>=5&&W.some(w=>{if(w.length<t.length)return false;const v=w.slice(0,t.length);if(v===t)return false;let d=[];for(let k=0;k<t.length;k++)if(t[k]!==v[k])d.push(k);return d.length===2&&d[1]===d[0]+1&&t[d[0]]===v[d[1]]&&t[d[1]]===v[d[0]];}))return 1.8;
   if(t.length>=5){const mx=t.length>=8?2:1;if(W.some(w=>w[0]===t[0]&&(lev1(t,w,mx)||(w.length>t.length&&lev1(t,w.slice(0,t.length),mx)))))return 1.8;}
   if(pre)return t.length>=2?1:0.8;
   return 0;}
@@ -4264,6 +4269,7 @@ function cleanQ(raw){let q=toSimp(String(raw||"")).replace(/[\uff01-\uff5e]/g,c=
   return (keep.length?keep:tk).join(" ");}
 /* 搜索词正好是某商品的旧名/简称（kw 里整词）时，把它排到最前 */
 function searchAll(raw){const r=searchAll0(raw);const q=cleanQ(raw).trim();if(!q||!Array.isArray(r))return r;const ex=r.filter(p=>p&&((p.kw||"").split(/\s+/).includes(q)||(p.zh||"").replace(/\s+/g,"")===q.replace(/\s+/g,"")));return ex.length?[...ex,...r.filter(x=>!ex.includes(x))]:r}
+function searchAllR(q){const r=searchAll(q);window.__po=!!(r&&r.length&&!((window.__fullHits||0)>0));return r;}
 function searchAll0(raw){raw=cleanQ(raw);const r0=_searchAll(raw);const q=raw.trim();
   if((window.__fullHits||0)>0)return r0;
   /* 中英文连着打（lkk蚝油、shin拉面）：中间加空格再搜 */
@@ -4284,7 +4290,7 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
   _QG=qGroups(q);
   const tsc=(p,t)=>{let s=tokScore(p,t);if(!s&&CJK.test(t)&&t.length>=3){const parts=[];for(let k=0;k<t.length-1;k++)parts.push(t.slice(k,k+2));const m=parts.filter(x=>nameOf(p).includes(x)).length;if(m>=Math.ceil(parts.length/2))s=1+m/parts.length;}return s;};
   /* 英文整句只认整词（ice 不算 rice/juice，pho 不算 iodophor，eel 不算 peel） */
-  const LQ=!CJK.test(q)&&!/[\uac00-\ud7af]/.test(q);const QRE=LQ?new RegExp("(^|[^a-z0-9])"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(e?s)?(?=[^a-z0-9]|$)"):null;const nin=p=>QRE?QRE.test(nameOf(p)):nameOf(p).includes(q);
+  const LQ=!CJK.test(q)&&!/[\uac00-\ud7af]/.test(q);const QRE=LQ?new RegExp("(^|[^a-z0-9])"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(e?s)?(?=[^a-z0-9]|$)"):null;const nin=p=>QRE?QRE.test(nameOf(p)):cjIn(nameOf(p),q);
   const M=PRODUCTS.map(p=>toks.map(t=>tsc(p,t)));
   const idf=toks.map((t,j)=>Math.log(1+N/(1+M.filter(r=>r[j]>0).length)));
   const full=[],part=[];
@@ -4305,6 +4311,8 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
   const by=(a,b)=>{const qa=qp(a.p),qb=qp(b.p);if(qa!==qb)return qa-qb;const ha=hr(a.p),hb=hr(b.p);if(ha!==hb)return ha-hb;if(ha<999)return a.i-b.i;const ca=cb(a.p),cb2=cb(b.p);const tr=p=>xr(p)?3:cb(p)?0:1; /* 售罄不再往后排 */const ta=tr(a.p),tb=tr(b.p);if(ta!==tb)return ta-tb;const da=hd(a.p),db=hd(b.p);if(da!==db)return db-da;if(ca!==cb2)return cb2-ca;const ea=ew(a.p),eb=ew(b.p);if(ea!==eb)return eb-ea;return b.sc-a.sc||a.i-b.i};if(LQ&&full.length){const strong=x=>nin(x.p)||M[x.i].every(v=>v>=1.2);if(full.some(strong)){const keep=full.filter(strong);full.length=0;full.push(...keep);}}
   const wq=p=>LQ&&nin(p)?0:1;full.sort((a,b)=>{const qa=qp(a.p),qb=qp(b.p);if(qa!==qb||hr(a.p)!==hr(b.p))return by(a,b);const tr=p=>xr(p)?3:cb(p)?0:1;const ta=tr(a.p),tb=tr(b.p);if(ta!==tb)return ta-tb;const wa=wq(a.p),wb=wq(b.p);if(wa!==wb)return wa-wb;return by(a,b)});part.sort((a,b)=>b.sc-a.sc||a.i-b.i);
   window.__fullHits=full.length;
+  /* 英文多个词：有全部对上的就只出这些；一个都没全对上，才出沾边的（最多 12 样，页面上会注明） */
+  if(LQ&&toks.length>1)return full.length?full.map(r=>r.p):part.slice(0,12).map(r=>r.p);
   return full.length>=8?full.map(r=>r.p):full.concat(part.slice(0,40)).map(r=>r.p);}
 // 分区首页每个小类先显示几样
 const openGroups=new Set(); // 已展开的小类
@@ -4343,7 +4351,7 @@ let inStockOnly=false; /* "只看有货"开关：默认关（全部显示），�
 function render(){
   SUB_FOLD=subFoldN();
   $("askbox").hidden=false;document.body.classList.toggle("wsmode",!q&&(zone==="ws"||zone==="kitchen"));if(!q&&zone==="kitchen"){$("grid").classList.remove("grouped");$("grid").innerHTML=kitchenHTML();$("zcount").innerHTML="";$("empty").hidden=true;$("askbox").hidden=true;return;}if(!q&&zone==="ws"){$("grid").classList.remove("grouped");{const WT={wsveg:["蔬菜 · 量大预订价","Vegetables · bulk pre-order prices"],wscater:["餐饮用品 · 现货","Catering supplies · in store"]};$("grid").innerHTML=wsHTML()+CATS.filter(c=>c.z==="ws").map(c=>{const wl=PRODUCTS.filter(p=>inCat(p,c.id));const t=WT[c.id]||[c.zh,c.en];return wl.length?`<h3 class="wsph">${B(t[0],t[1])}</h3>`+(c.id==="wsveg"?WSVEG_NOTE():"")+wl.map(cardHTML).join(""):""}).join("");}$("zcount").innerHTML="";$("empty").hidden=true;$("askbox").hidden=true;return;}
-  let list=(q?searchAll(q)
+  let list=(q?searchAllR(q)
     :zone==="sale"?PRODUCTS.filter(p=>hasPromo(p)&&!(p.web&&p.c==="bundle"))
     :zone==="drop"?PRODUCTS.filter(isDrop)
     :zone==="new"?PRODUCTS.filter(isNew)
@@ -4375,7 +4383,7 @@ function render(){
         :`<button type="button" class="more" data-fold="${g.c.id}">${B(`展开全部 ${g.items.length} 样`,`Show all ${g.items.length}`)} ⌄</button>`):""}</section>`).join("")+moreBtn+(!groups.length&&inStockOnly?`<p class="stockempty">${B("这里的商品暂时都售罄了，关掉“只看有货”可以看到全部。","Everything here is sold out right now. Turn off “In stock only” to see all items.")}</p>`:"");
     spy();
   }else{const gk=zone+"|"+q;if(gk!==listKey){listKey=gk;listAll=false;}const n=(MOB&&!listAll&&list.length>FLAT_SHOW+6)?FLAT_SHOW:list.length;
-    $("grid").innerHTML=(!list.length&&inStockOnly?`<p class="stockempty">${B("这里的商品暂时都售罄了，关掉“只看有货”可以看到全部。","Everything here is sold out right now. Turn off “In stock only” to see all items.")}</p>`:"")+(!q&&cat!=="all"&&subList(cat)?subCardsHTML(list.slice(0,n),cat,list):list.slice(0,n).map(cardHTML).join(""))+(!q&&cat==="veg"?VEGWS():"")+(n<list.length?`<div class="listmore"><button type="button" class="more allbtn" data-listall="1">${B(`显示全部 ${list.length} 样（还有 ${list.length-n} 样）`,`Show all ${list.length} items (${list.length-n} more)`)} ⌄</button></div>`:"");}
+    $("grid").innerHTML=(q&&window.__po&&list.length?`<p class="ponote">${B(`没有完全对上“${String(q).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}”的商品，下面是沾边的：`,`No exact match for “${String(q).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}”. These are the closest:`)}</p>`:"")+(!list.length&&inStockOnly?`<p class="stockempty">${B("这里的商品暂时都售罄了，关掉“只看有货”可以看到全部。","Everything here is sold out right now. Turn off “In stock only” to see all items.")}</p>`:"")+(!q&&cat!=="all"&&subList(cat)?subCardsHTML(list.slice(0,n),cat,list):list.slice(0,n).map(cardHTML).join(""))+(!q&&cat==="veg"?VEGWS():"")+(n<list.length?`<div class="listmore"><button type="button" class="more allbtn" data-listall="1">${B(`显示全部 ${list.length} 样（还有 ${list.length-n} 样）`,`Show all ${list.length} items (${list.length-n} more)`)} ⌄</button></div>`:"");}
   $("empty").hidden=true;
   {const box=$("askbox");if(box){const qq=q?String(q).trim():"";box.classList.toggle("big",!!qq&&!fullList.length);
     $("askZ").textContent=qq?(fullList.length?`没找到想要的“${qq}”？`:`网站上暂时没有“${qq}”`):"找不到想要的商品？";
