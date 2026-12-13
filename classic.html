@@ -4036,7 +4036,7 @@ function nameOf(p){if(!p._nm)p._nm=toSimp([p.zh,p.en,p.spec||""].join(" ").toLow
 /* 搜索词以外的英文词（搜索词 kw、同义词组、品牌别名）→ 单词表，英文搜索也能对上 */
 function hwOf(p){if(!p._hw){const a=String(p.kw||"").toLowerCase().replace(/chilli/g,"chili").split(/[^a-z0-9]+/).filter(w=>w.length>=2);p._hw=new Set(a);p._hwa=[...p._hw];}return p._hw;}
 function tokMatch(h,t,n){if(h.includes(t))return true;h=n;
-  const al=ALIAS[t]||(t.length>=3?Object.keys(ALIAS).filter(k=>k.startsWith(t)).flatMap(k=>ALIAS[k]):[]);
+  const al=ALIAS[t]||(t.length>=5?Object.keys(ALIAS).filter(k=>k.startsWith(t)).flatMap(k=>ALIAS[k]):[]);
   if(al.some(a=>h.includes(a.toLowerCase())))return true;
   if(t.length>=4&&t.endsWith("s")&&h.includes(t.slice(0,-1)))return true;return false;}
 function matchQ(p,q){const h=hayOf(p);const qq=q.replace(/chilli/g,"chili");
@@ -4055,19 +4055,21 @@ function tokScore(p,t){const n=nameOf(p),h=hayOf(p);
   const W=wordsOf(p);
   if(p.halal&&t.length>=4&&"halal".startsWith(t))return 2.8;
   if(p.vg&&((p.vg==="vegan"&&((t.length>=4&&"vegan".startsWith(t))||t==="plant"||t==="plant-based"))||(t.length>=7&&"vegetarian".startsWith(t))))return 2.8;
-  if(W.includes(t))return 3;
-  if(W.some(w=>w.startsWith(t)))return t.length>=2?2.6:2;
+  if(W.includes(t)||W.some(w=>w===t+"s"||w===t+"es"))return 3;
+  /* 英文短词（4 个字母以内）只是别的词的开头（pan→panda、pea→pearl、ham→hammer）：算弱匹配，有正经对上的就不显示 */
+  const pre=W.some(w=>w.startsWith(t));if(pre&&t.length>=5)return 2.6;
   const G=_QG&&_QG.lat.get(sgStem(t));if(G){sgExtra(p);if(p._sgi.some(gi=>G.has(gi)))return p._sgi.some(gi=>G.has(gi)&&p._sgh.has(gi))?2.5:2.2;}
   const HW=hwOf(p);if(HW.has(t))return 2.2;
   if(t.length>=4&&t.endsWith("s")&&HW.has(t.slice(0,-1)))return 2.1;
   if(t.length>=4&&p._hwa.some(w=>w.startsWith(t)))return 1.9;
   if(p._cw.some(w=>w.startsWith(t))&&t.length>=2)return 1.2;
-  const al=ALIAS[t]||(t.length>=3?Object.keys(ALIAS).filter(k=>k.startsWith(t)).flatMap(k=>ALIAS[k]):[]);
+  const al=ALIAS[t]||(t.length>=5?Object.keys(ALIAS).filter(k=>k.startsWith(t)).flatMap(k=>ALIAS[k]):[]);
   if(al.some(a=>n.includes(a.toLowerCase())))return 2.4;
   if(t.length>=4&&t.endsWith("s")&&W.some(w=>w.startsWith(t.slice(0,-1))))return 2.4;
-  if(t.length>=3&&n.includes(t))return 1.5;
+  if(t.length>=5&&n.includes(t))return 1.5;
   if(t.length>=4&&W.some(w=>{if(w.length<t.length)return false;const v=w.slice(0,t.length);if(v===t)return false;let d=[];for(let k=0;k<t.length;k++)if(t[k]!==v[k])d.push(k);return d.length===2&&d[1]===d[0]+1&&t[d[0]]===v[d[1]]&&t[d[1]]===v[d[0]];}))return 1.8;
   if(t.length>=5){const mx=t.length>=8?2:1;if(W.some(w=>w[0]===t[0]&&(lev1(t,w,mx)||(w.length>t.length&&lev1(t,w.slice(0,t.length),mx)))))return 1.8;}
+  if(pre)return t.length>=2?1:0.8;
   return 0;}
 /* 连着打的「品牌+品名」（如 香源水饺、海天蚝油）：整句搜不到时，自动拆成两段再搜 */
 const QSYN={"水饺":"饺","饺子":"饺","蒸饺":"饺","煎饺":"饺","汤圆":"汤圆","面条":"面","拉面":"面","米粉":"粉","粉丝":"粉丝","酱油":"抽","耗油":"蚝油"};
@@ -4100,12 +4102,14 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
   const toks=q.split(/\s+/).filter(Boolean),N=PRODUCTS.length;
   _QG=qGroups(q);
   const tsc=(p,t)=>{let s=tokScore(p,t);if(!s&&CJK.test(t)&&t.length>=3){const parts=[];for(let k=0;k<t.length-1;k++)parts.push(t.slice(k,k+2));const m=parts.filter(x=>nameOf(p).includes(x)).length;if(m>=Math.ceil(parts.length/2))s=1+m/parts.length;}return s;};
+  /* 英文整句只认整词（ice 不算 rice/juice，pho 不算 iodophor，eel 不算 peel） */
+  const LQ=!CJK.test(q)&&!/[\uac00-\ud7af]/.test(q);const QRE=LQ?new RegExp("(^|[^a-z0-9])"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(e?s)?(?=[^a-z0-9]|$)"):null;const nin=p=>QRE?QRE.test(nameOf(p)):nameOf(p).includes(q);
   const M=PRODUCTS.map(p=>toks.map(t=>tsc(p,t)));
   const idf=toks.map((t,j)=>Math.log(1+N/(1+M.filter(r=>r[j]>0).length)));
   const full=[],part=[];
   PRODUCTS.forEach((p,i)=>{const r=M[i];let sc=r.reduce((a,v,j)=>a+v*idf[j],0);
-    if(nameOf(p).includes(q))sc+=20;else if(ALIAS[q]&&ALIAS[q].some(a=>nameOf(p).includes(a.toLowerCase())))sc+=15;
-    if(r.every(v=>v>0)||nameOf(p).includes(q))full.push({p,i,sc});
+    if(nin(p))sc+=20;else if(ALIAS[q]&&ALIAS[q].some(a=>nameOf(p).includes(a.toLowerCase())))sc+=15;
+    if(r.every(v=>v>0)||nin(p))full.push({p,i,sc});
     else if(toks.length>1&&r.some((v,j)=>v>=1.8&&toks[j].length>=3))part.push({p,i,sc});});
   /* 热卖商品搜索时排最前：李锦记 → 海天 → 珠江桥（只排这几样主打货，其他照常按相关度） */
   const HOT=["李锦记特级鲜味生抽","李锦记特级老抽","李锦记熊猫牌鲜味蚝油","李锦记旧庄特级蚝油","李锦记纯酿陈醋",
@@ -4117,7 +4121,8 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
   const HQ=CJK.test(q)&&q.length>=2&&!/\s/.test(q);const GH=CJK.test(q)&&!/\s/.test(q)?_QG.cj.get(q):null;const gh=p=>{if(!GH)return 0;sgExtra(p);return p._sgi.some(gi=>GH.has(gi)&&p._sge.has(gi))?120:p._sgi.some(gi=>GH.has(gi)&&p._sgh.has(gi))?96:0};const hd=p=>{const g0=gh(p);if(!HQ)return g0;const r0=hd0(p);return r0>g0?r0:g0};const hd0=p=>{const z=String(p.zh||"").replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z&'.]+/g," ").trim();const i=z.indexOf(q);if(i<0)return 0;const nx=z.slice(i+q.length).trim();if(!nx||/^[\d\s×x个只盒包装袋瓶罐片根条块提]+/.test(nx)&&!/[\u4e00-\u9fff]{2,}/.test(nx.replace(/[个只盒包装袋瓶罐片根条块提]/g,"")))return 100-Math.min(i,90);return 0}; /* 名字以搜索词结尾（主体就是它）的排前面：搜「鸡蛋」先出鸡蛋，不是鸡蛋面 */
   /* 单字/常用词搜索的固定顺序：搜「水」先矿泉水（单瓶→整箱），再水饺，其他，花露水最后 */
   const QP={"水":p=>{const n=nameOf(p);if(/花露水|toilet water|florida water/i.test(n))return 9;if(/矿泉水|饮用水|mineral water|spring water/i.test(n))return p.c==="casedrink"?1:0;if(/水饺|dumpling/i.test(n))return 2;return 5;},"water":p=>{const n=nameOf(p);if(/花露水|toilet water|florida water/i.test(n))return 9;if(/矿泉水|mineral water|spring water/i.test(n))return p.c==="casedrink"?1:0;return 5;}}[q];const qp=p=>QP?QP(p):0;
-  const by=(a,b)=>{const qa=qp(a.p),qb=qp(b.p);if(qa!==qb)return qa-qb;const ha=hr(a.p),hb=hr(b.p);if(ha!==hb)return ha-hb;if(ha<999)return a.i-b.i;const ca=cb(a.p),cb2=cb(b.p);const tr=p=>xr(p)?3:cb(p)?0:1; /* 售罄不再往后排 */const ta=tr(a.p),tb=tr(b.p);if(ta!==tb)return ta-tb;const da=hd(a.p),db=hd(b.p);if(da!==db)return db-da;if(ca!==cb2)return cb2-ca;const ea=ew(a.p),eb=ew(b.p);if(ea!==eb)return eb-ea;return b.sc-a.sc||a.i-b.i};full.sort(by);part.sort((a,b)=>b.sc-a.sc||a.i-b.i);
+  const by=(a,b)=>{const qa=qp(a.p),qb=qp(b.p);if(qa!==qb)return qa-qb;const ha=hr(a.p),hb=hr(b.p);if(ha!==hb)return ha-hb;if(ha<999)return a.i-b.i;const ca=cb(a.p),cb2=cb(b.p);const tr=p=>xr(p)?3:cb(p)?0:1; /* 售罄不再往后排 */const ta=tr(a.p),tb=tr(b.p);if(ta!==tb)return ta-tb;const da=hd(a.p),db=hd(b.p);if(da!==db)return db-da;if(ca!==cb2)return cb2-ca;const ea=ew(a.p),eb=ew(b.p);if(ea!==eb)return eb-ea;return b.sc-a.sc||a.i-b.i};if(LQ&&full.length){const strong=x=>nin(x.p)||M[x.i].every(v=>v>=1.2);if(full.some(strong)){const keep=full.filter(strong);full.length=0;full.push(...keep);}}
+  const wq=p=>LQ&&nin(p)?0:1;full.sort((a,b)=>{const qa=qp(a.p),qb=qp(b.p);if(qa!==qb||hr(a.p)!==hr(b.p))return by(a,b);const tr=p=>xr(p)?3:cb(p)?0:1;const ta=tr(a.p),tb=tr(b.p);if(ta!==tb)return ta-tb;const wa=wq(a.p),wb=wq(b.p);if(wa!==wb)return wa-wb;return by(a,b)});part.sort((a,b)=>b.sc-a.sc||a.i-b.i);
   window.__fullHits=full.length;
   return full.length>=8?full.map(r=>r.p):full.concat(part.slice(0,40)).map(r=>r.p);}
 // 分区首页每个小类先显示几样
