@@ -781,6 +781,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
 .promohint .pbar{height:6px;border-radius:6px;background:#f6d5c8;margin-top:6px;overflow:hidden}.promohint .pbar i{display:block;height:100%;background:#d9480f;border-radius:6px}
 .promohint.ok{background:#e3f1e8;color:#1f6b3c}
 .wend{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#b3261e;background:#fff1ec;border-radius:6px;padding:1px 6px;width:fit-content}
+.listmore{flex-wrap:wrap}.restcats{flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 4px 0;font-size:13px;color:#666;align-items:center}.restcat{border:1px solid #d9c9a8;background:#fffaf0;border-radius:16px;padding:5px 10px;font-size:13px;color:#333}.restcat small{color:#999}
 </style>
 
 <div class="promobar" id="promobar" hidden></div>
@@ -4305,7 +4306,9 @@ const SUBDEF={tofufresh:{
   type:[{zh:"北豆腐 · 老豆腐",en:"Firm tofu",t:/老豆腐|板豆腐|手工豆腐|北豆腐/},{zh:"嫩豆腐",en:"Medium firm tofu",t:/嫩豆腐/},{zh:"绢豆腐 · 鸡蛋豆腐",en:"Silken & egg tofu",t:/绢豆腐|鸡蛋豆腐/},{zh:"豆泡 · 豆干",en:"Fried & pressed tofu",t:/豆腐泡|炸豆腐|豆腐条|豆干|干豆腐|百叶/,o:[/豆腐泡|炸豆腐/,/豆腐条/,/五香豆干/,/豆干/,/干豆腐|百叶/]}],
   brand:[{zh:"北佬 Tofu King",en:"",t:/北佬/},{zh:"永安 Wing On",en:"",t:/永安/},{zh:"东方龙 Oriental Dragon",en:"",t:/东方龙/}]}};
 SUBDEF.soy={type:[{zh:"生抽",en:"Light soy sauce",t:/生抽|头抽/},{zh:"老抽",en:"Dark soy sauce",t:/老抽|红烧酱油/},{zh:"酱油",en:"Soy sauce",t:/味极鲜|特级酱油|海鲜酱油|凉拌酱油/},{zh:"蒸鱼豉油 · 调味汁",en:"Seasoned soy & sauces",t:/蒸鱼|白灼|饺子|卤水|甜酱油|酱油膏/}]};
-const SUB_MODE={tofufresh:"type",soy:"type"};
+/* 店主 13/12/2026：总监说冷冻区里看不到鱼丸——「火锅丸料」62 样，原来肉卷、毛肚排在最前，鱼丸被折叠在后面。分成小类，每个小类先露一行，鱼丸丸子排第一 */
+SUBDEF.hotpot={type:[{zh:"鱼丸 · 肉丸 · 丸子",en:"Fish balls & meatballs",t:/丸/},{zh:"虾滑",en:"Prawn paste",t:/虾滑/},{zh:"鱼饼 · 鱼豆腐 · 福袋",en:"Fish cakes, fish tofu & dumplings",t:/鱼饼|豆腐鱼|鱼豆腐|海鲜豆腐|福袋|竹鱼烧|竹轮|珍珠包|一品锅|鱼籽/},{zh:"肉卷 · 毛肚 · 百叶",en:"Sliced meat & tripe",t:/肉卷|百叶|黄喉|脑花|毛肚|郡肝/},{zh:"冻豆腐 · 藕片 · 其他",en:"Frozen tofu, lotus root & more",t:/./}]};
+const SUB_MODE={tofufresh:"type",soy:"type",hotpot:"type"};
 /* 分了小类的分类：收起时每个小类先显示一整行（手机 2 样，电脑 3–4 样），不留半行空白 */
 let SUB_FOLD=2;
 function subFoldN(){let n=0;try{const t=document.createElement("div");t.className="grp-list";t.style.cssText="position:absolute;visibility:hidden;left:0;right:0;height:0";($("grid")||document.body).appendChild(t);n=getComputedStyle(t).gridTemplateColumns.split(" ").length;t.remove();}catch(e){}return Math.max(2,n||2);}
@@ -4353,7 +4356,7 @@ function render(){
     const gk=zone+"|"+q;if(gk!==listKey){listKey=gk;listAll=false;}
     let gShow=groups.length;if(MOB&&!listAll&&groups.length>GRP_SHOW){let last=-1;groups.forEach((g,i)=>{if(openGroups.has(g.c.id))last=i;});gShow=Math.max(GRP_SHOW,last+1);}
     const restN=groups.slice(gShow).reduce((n,g)=>n+g.items.length,0);
-    const moreBtn=gShow<groups.length?`<div class="listmore"><button type="button" class="more allbtn" data-listall="1">${B(`显示全部 ${groups.length} 个小类（还有 ${restN} 样）`,`Show all ${groups.length} sections (${restN} more)`)} ⌄</button></div>`:"";
+    const moreBtn=gShow<groups.length?`<div class="listmore"><button type="button" class="more allbtn" data-listall="1">${B(`显示全部 ${groups.length} 个小类（还有 ${restN} 样）`,`Show all ${groups.length} sections (${restN} more)`)} ⌄</button><div class="restcats">${B("下面还有：","Also here:")}${groups.slice(gShow).map(g=>`<button type="button" class="restcat" data-gocat="${g.c.id}">${B(g.c.zh,g.c.en,"en")} <small>${g.items.length}</small></button>`).join("")}</div></div>`:"";
     $("grid").innerHTML=allBtn+groups.slice(0,gShow).map(g=>`<section class="grp" id="grp-${g.c.id}"><div class="grp-h"><h3>${B(g.c.zh,g.c.en,"en")}</h3><span class="grp-n">${g.items.length} ${B("样","items")}</span></div>
       <div class="grp-list">${subCardsHTML(visOf(g),g.c.id,g.items)}${g.c.id==="veg"?VEGWS():""}</div>
       ${g.items.length>foldN(g)?(openGroups.has(g.c.id)
@@ -4651,7 +4654,7 @@ function applyLang(){const h=document.documentElement;h.dataset.lang=LANG;h.lang
 document.querySelector(".langsw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   LANG=b.dataset.lang;try{localStorage.setItem("dd-lang",LANG)}catch(err){}applyLang();renderCart();});
 $("zcount").addEventListener("change",e=>{if(e.target.matches("[data-stockonly]")){inStockOnly=e.target.checked;listAll=false;render();}});
-$("grid").addEventListener("click",e=>{if(e.target.closest("[data-listall]")){listAll=true;const y=scrollY;render();scrollTo(0,y);return;}const fa=e.target.closest("[data-foldall]");if(fa){const on=fa.dataset.foldall==="1";[...document.querySelectorAll("#grid [data-fold]")].forEach(x=>on?openGroups.add(x.dataset.fold):openGroups.delete(x.dataset.fold));render();if(!on)window.scrollTo({top:document.getElementById("grid").getBoundingClientRect().top+scrollY-120});return;}const b=e.target.closest("[data-fold]");if(!b)return;
+$("grid").addEventListener("click",e=>{const jp=e.target.closest("[data-gocat]");if(jp){const cb=document.querySelector('#cats [data-c="'+jp.dataset.gocat+'"]');if(cb){cb.click();try{($("cats")||cb).scrollIntoView({block:"start"})}catch(_){}}return;}if(e.target.closest("[data-listall]")){listAll=true;const y=scrollY;render();scrollTo(0,y);return;}const fa=e.target.closest("[data-foldall]");if(fa){const on=fa.dataset.foldall==="1";[...document.querySelectorAll("#grid [data-fold]")].forEach(x=>on?openGroups.add(x.dataset.fold):openGroups.delete(x.dataset.fold));render();if(!on)window.scrollTo({top:document.getElementById("grid").getBoundingClientRect().top+scrollY-120});return;}const b=e.target.closest("[data-fold]");if(!b)return;
   const id=b.dataset.fold,was=openGroups.has(id);was?openGroups.delete(id):openGroups.add(id);render();
   if(was){const g=document.getElementById("grp-"+id);if(g&&g.getBoundingClientRect().top<0)g.scrollIntoView({block:"start"});}});
 // 左边小类跟随滚动高亮
