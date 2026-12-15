@@ -34,8 +34,8 @@ html.nd body{background:var(--bg);color:var(--ink)}
 html.nd header{background:var(--sign);border-bottom:1px solid var(--line)}
 html.nd .sign{background:none;border:0;box-shadow:none}
 html.nd .sign .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand basket";gap:14px 14px;align-items:center;padding-block:18px 14px;position:static}
-.pv-brand{grid-area:brand;text-decoration:none;min-width:0}
-.pv-brand b{font-family:var(--en-display);font-weight:400;font-size:clamp(20px,5.7vw,32px);line-height:1.05;color:var(--green);display:block;letter-spacing:-.01em;white-space:nowrap}
+.pv-brand{grid-area:brand;text-decoration:none;min-width:0;display:flex;align-items:center;gap:clamp(8px,2.4vw,14px)}.pv-brand .pv-logo{width:clamp(38px,10.5vw,58px);height:clamp(38px,10.5vw,58px);flex:none;display:block}.pv-brand .pv-bt{min-width:0}@media (max-width:520px){.pv-brand b{white-space:normal!important;font-size:21px!important;line-height:1.08!important}.pv-brand small{letter-spacing:.06em!important;white-space:nowrap!important;font-size:9.5px!important;margin-top:4px!important}}
+.pv-brand b{font-family:var(--en-display);font-weight:400;font-size:clamp(18px,5.2vw,32px);line-height:1.05;color:var(--green);display:block;letter-spacing:-.01em;white-space:nowrap}
 .pv-brand small{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:700;margin-top:6px}
 .pv-basket{grid-area:basket;font:inherit;font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);white-space:nowrap}
 .pv-basket b{background:var(--soft);border-radius:999px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;font-weight:500}
@@ -4916,7 +4916,7 @@ if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentL
 <script>
 (function(){
   const header=document.querySelector("header"),sign=document.querySelector(".sign .wrap");
-  sign.innerHTML='<a class="pv-brand" href="#"><b>Dong Dong Supermarket</b><small>東東超市 · Asian Groceries</small></a><button type="button" class="pv-basket" id="pvBasket"><span class="lz">购物车</span> <span class="le">Basket</span><b id="pvCount">0</b></button>';
+  sign.innerHTML='<a class="pv-brand" href="#"><img class="pv-logo" src="seal.png?v=3" alt="東東超市 Dong Dong logo" width="58" height="58"><span class="pv-bt"><b>Dong Dong Supermarket</b><small>東東超市 · Asian Groceries</small></span></a><button type="button" class="pv-basket" id="pvBasket"><span class="lz">购物车</span> <span class="le">Basket</span><b id="pvCount">0</b></button>';
   const tabs=document.createElement("div");tabs.className="pv-tabs";tabs.innerHTML='<div class="wrap"></div>';tabs.firstChild.appendChild(document.querySelector("label.search"));tabs.firstChild.appendChild(document.getElementById("zones"));header.after(tabs);
   /* 分区栏两边的箭头：还能往左/往右滑的时候才出现 */
   {const zs=document.getElementById("zones"),zw=document.createElement("div");zw.className="pv-zw";zs.before(zw);zw.appendChild(zs);
