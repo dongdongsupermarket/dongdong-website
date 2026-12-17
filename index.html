@@ -1709,8 +1709,8 @@ const PRODUCTS_RAW=[
  {"c": "softdrink", "zh": "三得利无糖乌龙茶", "en": "Suntory Oolong Tea Zero", "spec": "1.25L", "price": 3.09, "img": "img3/d1_02.jpg"},
  {"c": "softdrink", "zh": "芬达 Fanta 橙味汽水", "en": "Fanta Orange", "spec": "2L", "arr": "24/11/2026", "arrNew": true, "price": 1.89, "img": "img/hd2_fanta_orange_2l.jpg", "kw": "芬达 橙汁汽水 fanta"},
  {"c": "softdrink", "zh": "可口可乐原味", "en": "Coca-Cola Original", "spec": "1.75L", "arr": "15/12/2026", "price": 2.49, "img": "img/sw_coke175.jpg"},
- {"c": "softdrink", "zh": "健怡可乐", "en": "Diet Coke", "spec": "2L", "arr": "24/11/2026", "price": 1.99, "img": "img/sw_diet175.jpg"},
- {"c": "softdrink", "zh": "可口可乐零度", "en": "Coca-Cola Coke Zero", "spec": "2L", "arr": "24/11/2026", "price": 1.99, "img": "img/sw_zero175.jpg"},
+ {"c": "softdrink", "zh": "健怡可乐", "en": "Diet Coke", "spec": "2L", "arr": "24/11/2026", "price": 1.99, "web": true, "saleFrom": "17/12/2026", "deal": {"type": "spend", "min": 20, "price": 1.49, "max": 2, "group": "coke2l", "label": "2L 健怡/零度可乐", "labelEn": "2L Diet Coke / Coke Zero"}, "img": "img/sw_diet175.jpg"},
+ {"c": "softdrink", "zh": "可口可乐零度", "en": "Coca-Cola Coke Zero", "spec": "2L", "arr": "24/11/2026", "price": 1.99, "web": true, "saleFrom": "17/12/2026", "deal": {"type": "spend", "min": 20, "price": 1.49, "max": 2, "group": "coke2l", "label": "2L 健怡/零度可乐", "labelEn": "2L Diet Coke / Coke Zero"}, "img": "img/sw_zero175.jpg"},
  {"c": "softdrink", "web": true, "zh": "OKF芦荟饮料", "en": "OKF Aloe Vera Drink", "spec": "1.5L", "price": 2.99, "was": 3.49, "saleFrom": "12/12/2026", "img": "img/sw_aloe15.jpg"},
  {"c": "softdrink", "zh": "康师傅冰红茶", "en": "Master Kong Iced Tea", "spec": "1L", "price": 2.79, "img": "img/sw_ksf_icetea1l.jpg"},
  {"c": "softdrink", "zh": "康师傅低糖绿茶", "en": "Master Kong Green Tea", "spec": "1L", "price": 2.49, "img": "img/sw_ksf_green1l.jpg"},
@@ -2915,6 +2915,7 @@ function dealText(d){
   if(d.type==="nfor")return [d.tiers.map(t=>`${t.n} 个 ${money(t.price)}`).join("、"),d.tiers.map(t=>`${t.n} for ${money(t.price)}`).join(", ")];
   if(d.type==="bxgy")return [`买${CN_NUM[d.buy]||d.buy}送${CN_NUM[d.free]||d.free}`,`Buy ${d.buy} get ${d.free} free`];
   if(d.type==="half")return ["第二件半价","Second one half price"];
+  if(d.type==="spend")return [`网上满 £${d.min} 每瓶 ${money(d.price)}（每单限 ${d.max} 瓶）`,`${money(d.price)} each when you spend £${d.min}+ online (max ${d.max} per order)`];
   if(d.type==="pct"){const r=100-d.off,zk=r%10===0?r/10:r;return d.group?[`任选 ${d.min} 件 ${zk} 折`,`${d.off}% off any ${d.min}+`]:[`买 ${d.min} 件以上 ${zk} 折`,`Buy ${d.min}+ save ${d.off}%`];}
   return ["",""];}
 function dealLine(p){if(!hasDeal(p))return "";const [z,e]=dealText(p.deal);
@@ -2932,10 +2933,16 @@ function dealSavings(it){const G={};
     else if(d.type==="bxgy"){const k=d.buy+d.free;for(let i=0;i+k<=u.length;i+=k)for(let j=i+d.buy;j<i+k;j++)save+=u[j];}
     else if(d.type==="half"){for(let i=1;i<u.length;i+=2)save+=u[i]/2;}
     else if(d.type==="pct"){if(u.length>=d.min)save=u.reduce((a,b)=>a+b,0)*d.off/100;}
+    else if(d.type==="spend"){if(spendOther(it,d)>=d.min)for(let i=0;i<Math.min(d.max,u.length);i++)save+=Math.max(0,u[i]-d.price);}
     save=Math.round(save*100)/100;
     if(save>0){const [z,e]=dealText(d);out.push({zh:z,en:e,save,names:g.names});}});
   return out;}
 const dealTotal=it=>dealSavings(it).reduce((s,x)=>s+x.save,0);
+/* 店主 17/12/2026：满额换购价（type "spend"）。购物篮里除了这组商品以外的金额满 d.min，这组商品前 d.max 件按 d.price 算 */
+const inSpendGrp=(p,d)=>hasDeal(p)&&p.deal.type==="spend"&&(d.group?p.deal.group===d.group:p.deal===d);
+function spendOther(it,d){return it.filter(x=>!inSpendGrp(x.p,d)).reduce((s,x)=>s+x.n*upr(x.p,x.n),0);}
+function spendNeed(it){const G={};it.forEach(x=>{if(!hasDeal(x.p)||x.p.deal.type!=="spend")return;const k=x.p.deal.group||("i:"+x.i);G[k]=G[k]||{d:x.p.deal,p:x.p};});
+  return Object.values(G).map(g=>({g,short:Math.round((g.d.min-spendOther(it,g.d))*100)/100})).filter(o=>o.short>0).map(o=>({short:o.short,d:o.g.d}));}
 function dealNeed(it){const G={};it.forEach(x=>{if(!hasDeal(x.p)||x.p.deal.type!=="pct")return;const k=x.p.deal.group||("i:"+x.i);(G[k]=G[k]||{d:x.p.deal,n:0,p:x.p}).n+=x.n;});
   return Object.values(G).filter(g=>g.n<g.d.min).map(g=>({need:g.d.min-g.n,d:g.d,p:g.p}));}
 const liveZones=[...(PRODUCTS.some(p=>hasPromo(p)&&!(p.web&&p.c==="bundle"))?[{id:"sale",zh:"特价",en:"Special offer",sale:true}]:[]),...(PRODUCTS.some(isDrop)?[{id:"drop",zh:"最近降价",en:"Price drop",sale:true}]:[]),...ZONES.filter(z=>PRODUCTS.some(p=>inZone(p,z.id)))];
@@ -4509,7 +4516,7 @@ function renderCart(){
   if(typeof deliveryMsg==="function")deliveryMsg();
   $("cartbar").hidden=!count;document.body.classList.toggle("has-cart",!!count);
   $("cartCount").textContent=count;$("cartTotal").textContent=money(total);$("cartHint").textContent=count?cartHint(total):"";$("panelTotal").textContent=money(total);renderPromoCart(total);{const c=promoCalc();if(c&&c.got)$("cartTotal").textContent=money(total-c.off);}
-  $("lines").innerHTML=it.length?it.map(x=>`<div class="line"><span class="nm"><span class="lz">${x.p.zh}</span><span class="lb"><br></span><span class="le en">${x.p.en}</span>${spX(x.p)?` <span class="en">· ${sp(x.p.spec)}</span>`:""}${isPre(x.p)&&nextArrival(x.p)?`<span class="precart">${B("预订 · 最早","Pre-order · earliest")} ${dm(nextArrival(x.p))}</span>`:""}</span><span class="lp">${x.p.mp?B("时价","Market price"):(x.p.kg||x.p.approx?"≈ ":"")+money(x.n*upr(x.p,x.n))}</span>${ctrl(x.i)}</div>`).join("")+dealNeed(it).map(g=>`<div class="line dealrow dealneed"><span class="nm">${B(`再选 ${g.need} 件${g.d.label?g.d.label:""}，享${dealText(g.d)[0]}`,`Add ${g.need} more for ${dealText(g.d)[1]}`)}</span></div>`).join("")+deals.map(d=>`<div class="line dealrow"><span class="nm">${B("优惠","Deal")}：${B(d.zh,d.en)}<span class="en"> · ${d.names.map(p=>LANG==="en"?p.en:p.zh).join(" / ")}</span></span><span class="lp">−${money(d.save)}</span></div>`).join("")
+  $("lines").innerHTML=it.length?it.map(x=>`<div class="line"><span class="nm"><span class="lz">${x.p.zh}</span><span class="lb"><br></span><span class="le en">${x.p.en}</span>${spX(x.p)?` <span class="en">· ${sp(x.p.spec)}</span>`:""}${isPre(x.p)&&nextArrival(x.p)?`<span class="precart">${B("预订 · 最早","Pre-order · earliest")} ${dm(nextArrival(x.p))}</span>`:""}</span><span class="lp">${x.p.mp?B("时价","Market price"):(x.p.kg||x.p.approx?"≈ ":"")+money(x.n*upr(x.p,x.n))}</span>${ctrl(x.i)}</div>`).join("")+dealNeed(it).map(g=>`<div class="line dealrow dealneed"><span class="nm">${B(`再选 ${g.need} 件${g.d.label?g.d.label:""}，享${dealText(g.d)[0]}`,`Add ${g.need} more for ${dealText(g.d)[1]}`)}</span></div>`).join("")+spendNeed(it).map(g=>`<div class="line dealrow dealneed"><span class="nm">${B(`再买 ${money(g.short)} 其他商品，${g.d.label||"这几样"}就是 ${money(g.d.price)} 一件（限 ${g.d.max} 件）`,`Spend ${money(g.short)} more on other items to get ${g.d.labelEn||"these"} at ${money(g.d.price)} each (max ${g.d.max})`)}</span></div>`).join("")+deals.map(d=>`<div class="line dealrow"><span class="nm">${B("优惠","Deal")}：${B(d.zh,d.en)}<span class="en"> · ${d.names.map(p=>LANG==="en"?p.en:p.zh).join(" / ")}</span></span><span class="lp">−${money(d.save)}</span></div>`).join("")
     :`<p class="note">${BB("购物车是空的。","Your basket is empty.")}</p>`;
   {const cb=$("clearCart");if(cb){cb.hidden=!it.length;if(!it.length)resetClear()}}
   updateLink();
