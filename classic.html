@@ -3244,6 +3244,9 @@ if($("sugg")){
   document.addEventListener("pointerdown",e=>{const b=$("sugg");if(!b||b.hidden)return;if(e.target.closest("#sugg")||e.target.closest(".search"))return;clearTimeout(suggT);suggHide();},true);
   window.addEventListener("blur",()=>{clearTimeout(suggT);suggHide();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(suggT);suggHide();}});
+  /* 20/12 苹果的毛病：桌面 App 切走时拼音还没选完字，之后别的 App 的候选字会出不来。切走前先把打字收起 */
+  const _imeOff=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)_imeOff();});window.addEventListener("pagehide",_imeOff);
   $("q").addEventListener("keydown",e=>{const b=$("sugg");if(b.hidden)return;const L=[...b.querySelectorAll("button")];
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();suggSel=(suggSel+(e.key==="ArrowDown"?1:-1)+L.length+1)%(L.length+1)-0;if(suggSel>=L.length)suggSel=-1;L.forEach((x,i)=>x.classList.toggle("on",i===suggSel));}
     else if(e.key==="Enter"){clearTimeout(suggT);if(suggSel>=0&&L[suggSel]){e.preventDefault();L[suggSel].click();}else{suggHide();e.target.blur();}}
