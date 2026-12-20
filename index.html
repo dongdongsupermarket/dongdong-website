@@ -1233,7 +1233,7 @@ const PRODUCTS_RAW=[
  {"c": "hotpot", "zh": "10分嗨火锅猪脑花", "en": "Hipot Hot Pot Pork Brain", "spec": "185g", "price": 2.99, "img": "img/hd_hp_brain.jpg", "kw": "HIPOT Hot Pot Pork Brain"},
  {"c": "hotpot", "zh": "10分嗨火锅黑毛肚", "en": "HIPOT Hot Pot Beef Omasum", "spec": "220g", "arr": "25/11/2026", "price": 3.39, "img": "img/hd4_hipot_omasum220.jpg", "kw": "毛肚 黑毛肚 千层肚 omasum"},
  {"c": "hotpot", "zh": "10分嗨火锅小郡肝", "en": "Hipot Hot Pot Chicken Gizzard", "spec": "180g", "price": 2.99, "img": "img/hd_hp_gizzard.jpg", "kw": "HIPOT Hot Pot Chicken Gizzard"},
- {"c": "hotpot", "zh": "东方龙东北干豆腐", "en": "Oriental Dragon Tofu Sheet", "spec": "227g", "price": 2.49, "img": "img/hd2_od_baiye.jpg", "vg": "vegan", "arr": "02/12/2026"},
+ {"c": "hotpot", "zh": "东方龙 东北干豆腐（百叶豆腐）", "en": "Oriental Dragon BaiYe Tofu (Tofu Sheet)", "spec": "227g", "price": 2.49, "uk": true, "img": "img/hd2_od_baiye.jpg", "vg": "vegan", "arr": "02/12/2026", "kw": "百叶 百页 干豆腐 千张 豆皮 baiye tofu sheet bean curd sheet"},
  {"c": "meat", "zh": "QP Foods 猪肚", "en": "QP Foods Pork Stomach", "spec": "300g", "price": 2.59, "img": "img/hd_porkstomach.jpg"},
  {"c": "meat", "zh": "QP Foods 牛百叶", "en": "QP Foods Beef Manifold Tripe", "spec": "454g", "price": 2.79, "img": "img/hd_manifold.jpg", "kw": "ORMQP02C"},
  {"c": "meat", "zh": "鸡心", "en": "Chicken Hearts", "spec": "1kg", "oos": true, "price": 5.69, "img": "img/p6_04.jpg"},
@@ -2772,7 +2772,7 @@ const PRODUCTS_RAW=[
 {"c": "eggs", "oos": true, "zh": "鹌鹑蛋 12个装", "en": "Quail Eggs (12)", "spec": "12个 12 eggs", "price": 2.99, "bbd": "16/12/2026", "img": "img/hd_quail_aeropic12.jpg", "arr": "18/11/2026"},
  {"c": "tofufresh", "zh": "东方龙 Oriental Dragon 老豆腐", "en": "Oriental Dragon 东方龙 Firm Tofu", "spec": "600g", "arr": "01/12/2026", "oos": true, "price": 1.75, "unit": "/盒 box", "uk": true, "img": "img/hd_od_laodoufu600b.jpg", "vg": "vegan"},
  {"c": "tofufresh", "zh": "东方龙 Oriental Dragon 绢豆腐", "en": "Oriental Dragon 东方龙 Silken Tofu", "spec": "350g", "arr": "01/12/2026", "price": 1.85, "deal": {"type": "bxgy", "buy": 2, "free": 1}, "unit": "/盒 box", "uk": true, "img": "img/nw_tf_juan350.jpg", "vg": "vegan", "saleFrom": "17/11/2026"},
- {"c": "tofufresh", "zh": "东方龙 Oriental Dragon 百叶豆腐", "en": "Oriental Dragon 东方龙 BaiYe Tofu", "spec": "227g", "oos": true, "price": 2.49, "uk": true, "img": "img/hd2_od_baiye.jpg", "vg": "vegan"},
+ {"c": "tofufresh", "off": true, "zh": "东方龙 Oriental Dragon 百叶豆腐", "en": "Oriental Dragon 东方龙 BaiYe Tofu", "spec": "227g", "oos": true, "price": 2.49, "uk": true, "img": "img/hd2_od_baiye.jpg", "vg": "vegan"},
  {"c": "tofufresh", "zh": "东方龙 Oriental Dragon 嫩豆腐", "en": "Oriental Dragon 东方龙 Medium Firm Tofu", "spec": "600g", "oos": true, "price": 1.75, "unit": "/盒 box", "uk": true, "img": "img/hd_od_nen600.jpg", "vg": "vegan", "arr": "01/12/2026"},
  {"c": "tofufresh", "zh": "东方龙 五香豆腐干", "en": "Oriental Dragon Large Soya Cake", "spec": "260g", "price": 3.19, "unit": "/包 pack", "uk": true, "img": "img/hd4_od_soyacake260.jpg", "arr": "02/12/2026", "kw": "五香豆腐干 豆干 香干 东方龙 Oriental Dragon Large Fragrant Soyacake 6923316638672"},
  {"c": "tofufresh", "zh": "东方龙 鸡蛋豆腐", "en": "Oriental Dragon Egg Tofu", "spec": "150g", "price": 1.29, "unit": "/条 tube", "uk": true, "img": "img/hd4_od_eggtofu150.jpg", "arr": "02/12/2026", "kw": "鸡蛋豆腐 玉子豆腐 日本豆腐 东方龙 egg tofu 5060071580509"},
@@ -3417,7 +3417,8 @@ function suggest(raw){const box=$("sugg");if(!box||!SUGGEST_ON)return;if(documen
   box.innerHTML=h;box.hidden=false;suggSel=-1;}
 function suggHide(){const b=$("sugg");if(b)b.hidden=true;suggSel=-1;}
 if($("sugg")){
-  $("q").addEventListener("input",e=>{clearTimeout(suggT);const v=e.target.value;suggT=setTimeout(()=>suggest(v),qComp?60:120);});
+  /* 20/12 总监反映：桌面 App 里拼音打字不出中文候选字。原因是还没选字时就一直重画下拉建议，苹果手机的输入法会被打断。现在等选完字再出建议 */
+  $("q").addEventListener("input",e=>{clearTimeout(suggT);if(qComp||e.isComposing)return;const v=e.target.value;suggT=setTimeout(()=>suggest(v),120);});
   $("q").addEventListener("focus",e=>{if(e.target.value.trim())suggest(e.target.value);});
   $("q").addEventListener("blur",()=>{clearTimeout(suggT);setTimeout(()=>{if(document.activeElement!==$("q"))suggHide();},180);});
   /* 点页面其他地方、滚动、切走页面，推荐列表都收起 */
