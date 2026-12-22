@@ -461,6 +461,7 @@ html.nd .add.oosbtn.notify,.add.oosbtn.notify{cursor:pointer;color:#1d5b3a;borde
 .zdots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .zdots i{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.25)}.zdots i.on{background:var(--gold);box-shadow:0 0 0 2px #fff}
 .zinfo .name{font-size:17px}
+.zcold{padding:8px 12px;border-radius:8px;background:#eaf1f7;color:#234b6e;font-size:13.5px;font-weight:600;line-height:1.5}.zcold span{color:inherit}html[data-lang="both"] .zcold .lz,html[data-lang="both"] .zcold .le{display:block}
 .zrow{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .zrow .tag{margin:0;flex:none}
 .zrow .add,.zrow .step{width:auto;flex:1}
@@ -535,7 +536,7 @@ html .pit.dcard .pp.dpp{color:#c0281f!important;font-size:22px!important;font-we
 html .pit.dcard .dwas{font-size:13px;font-weight:400;color:#8a8a8a;text-decoration:line-through}
 .dcard .dweb{display:inline-block;margin:0 8px 4px;padding:2px 7px;border-radius:4px;background:#a2610a;color:#fff;font-size:10.5px;font-weight:700;align-self:flex-start;line-height:1.3}
 .dcard .dwasline{display:block!important;padding-bottom:8px}
-html .pit.dcard{display:flex!important;flex-direction:column}
+html .pit.dcard{display:flex!important;flex-direction:column;cursor:default}.dcard .dz{flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.dcard .dact{padding:2px 8px 10px}.dcard .dact .add{width:100%;padding:8px 2px;font-size:13px;white-space:nowrap}.dcard .dact .step{width:100%}
 /* 特价条图片：iPhone/微信里图片框会被压扁成 0 高看不见，固定成正方形不许压缩 */
 /* 特价条图片：苹果手机里绝对定位的图片不显示，改成普通排版的正方形图 */
 html .pit.dcard .pimg{flex:none!important;height:auto!important;padding-top:0!important;aspect-ratio:auto!important;display:block}
@@ -546,7 +547,7 @@ html .pit.dcard .pp.dpp{margin-top:auto}
 .dcard .dsave{color:#b02824;font-weight:700}
 .dcard .dbbd{padding-bottom:8px;color:#8a5a00;font-weight:600}
 /* 价格对齐：没有保质期那一行的，底下留同样的空，所有价格在同一条线上 */
-.dcard .dwasline:last-child{padding-bottom:31px!important}
+.dcard .dwasline:last-child{padding-bottom:35px!important}
 html .pit.dcard .pp.dpp:last-child{margin-bottom:50px}
 .pit .pp .ppkg{font-size:12px;font-weight:600;margin-left:1px;white-space:nowrap}
 .swrap{position:relative;min-width:0;width:100%;max-width:100%}.sarr{position:absolute;top:38%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.95);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}.sarr.l{left:-6px}.sarr.r{right:-6px}.sarr:hover{background:#fff}.sarr[hidden]{display:none}@media(max-width:600px){.sarr{width:34px;height:34px}}
@@ -3247,7 +3248,9 @@ function renderWeb(){renderArr();const L=SHOW_WEB?PRODUCTS.filter(p=>p.web&&p.c!
 // 首页特价那一排：暂时关掉（改成 true 就重新显示）
 const SHOW_DEALS=true; /* 特价少于 3 样时自动不显示 */
 function dealCard(p){const i=PRODUCTS.indexOf(p),c=CATS.find(x=>x.id===p.c)||{};const sv=onSale(p)?p.was-p.price:0;
-  return `<button type="button" class="pit dcard" data-zoom="${i}" aria-label="${p.zh} ${p.en}"><span class="pimg">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:`<span class="glyph">${c.g||"食"}</span>`}${onSale(p)?`<span class="pctbadge">Save ${pct(p)}%</span>`:isDrop(p)?`<span class="pctbadge dropbadge">${B("降价","Price Drop")}</span>`:hasDeal(p)?`<span class="pctbadge">${B(dealShort(p.deal)[0],dealShort(p.deal)[1])}</span>`:""}${isSaleNew(p)?`<span class="pctbadge newmini salenew">${B("新优惠","NEW")}</span>`:""}</span><span class="pn"><span class="lz pnz">${p.zh}</span><span class="lb"> </span><span class="le pne">${p.en}</span>${spX(p)?" "+sp(p.spec):""}</span>${p.web?`<span class="dweb">${`<span class="lz">网上特价</span><span class="lb"><br></span><span class="le">Online deal</span>`}</span>`:""}<span class="pp dpp">${money(p.price)}${p.kg?"<small>/kg</small>":""}</span>${onSale(p)?`<span class="dmeta dwasline">${B("原价","Was")} <s>${money(p.was)}</s></span>`:""}${p.bbd?`<span class="dmeta dbbd">BBD ${p.bbd}</span>`:""}</button>`;}
+  return `<div class="pit dcard"><button type="button" class="dz" data-zoom="${i}" aria-label="${p.zh} ${p.en}"><span class="pimg">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:`<span class="glyph">${c.g||"食"}</span>`}${onSale(p)?`<span class="pctbadge">Save ${pct(p)}%</span>`:isDrop(p)?`<span class="pctbadge dropbadge">${B("降价","Price Drop")}</span>`:hasDeal(p)?`<span class="pctbadge">${B(dealShort(p.deal)[0],dealShort(p.deal)[1])}</span>`:""}${isSaleNew(p)?`<span class="pctbadge newmini salenew">${B("新优惠","NEW")}</span>`:""}</span><span class="pn"><span class="lz pnz">${p.zh}</span><span class="lb"> </span><span class="le pne">${p.en}</span>${spX(p)?" "+sp(p.spec):""}</span>${p.web?`<span class="dweb">${`<span class="lz">网上特价</span><span class="lb"><br></span><span class="le">Online deal</span>`}</span>`:""}<span class="pp dpp">${money(p.price)}${p.kg?"<small>/kg</small>":""}</span>${onSale(p)?`<span class="dmeta dwasline">${B("原价","Was")} <s>${money(p.was)}</s></span>`:""}${p.bbd?`<span class="dmeta dbbd">BBD ${p.bbd}</span>`:""}</button><div class="dact" data-dact="${i}">${ctrl(i,"add")}</div></div>`;}
+/* 22/12 特价栏直接加购：数量变了只更新按钮，不动滚动位置 */
+function syncDeals(){document.querySelectorAll("[data-dact]").forEach(e=>{const h=ctrl(+e.dataset.dact,"add");if(e._h!==h){e._h=h;e.innerHTML=h}})}
 function renderDeals(){renderWeb();let L=SHOW_DEALS?PRODUCTS.filter(hasPromo).filter(p=>!isOOS(p)&&!(p.web&&p.c==="bundle")&&!p.nostrip):[]; /* nostrip：特价但不进首页滚动栏，只在「特价」分类里 */L.sort(byNewest);if(L.length<3)L=[];
   $("deals").hidden=!L.length;if(!L.length)return;
   $("dtitle").innerHTML=BS("特价","Special offer"," ");
@@ -4431,11 +4434,14 @@ function setQty(i,n){if(n>0&&isOOS(PRODUCTS[i]))return;if(n<=0)delete cart[i];el
 let zi=-1;
 function renderZoom(){const p=PRODUCTS[zi];if(!p)return;
   const G=[p.img,...(p.imgs||[])].filter(Boolean);if(zk>=G.length)zk=0;const many=G.length>1;
-  $("zbox").innerHTML=`<div class="zgal"><img src="${src(G[zk]||p.img)}" alt="${p.zh} ${p.en}${many?` (${zk+1}/${G.length})`:""}" id="zimg">${many?`<button type="button" class="zarr l" id="zprev" aria-label="上一张 Previous photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="zarr r" id="znext" aria-label="下一张 Next photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="zdots" aria-hidden="true">${G.map((_,j)=>`<i${j===zk?' class="on"':""}></i>`).join("")}</div>`:""}</div><div class="zinfo"><button type="button" class="x zclose" id="zclose">${B("关闭","Close")}</button><div class="name lz">${p.zh}</div><div class="en le pen">${p.en}</div>${spX(p)?`<div class="spec">${B("规格","Size")}: ${sp(p.spec)}</div>`:""}${incLine(p)}${isAlc(p)?`<span class="age">18+ ${B("须年满18岁","only")} · ID may be checked</span>`:""}${isPre(p)?preLine(p):""}${whLine(p)}${caseLine(p)}${ukLine(p)}${vgLine(p)}${hlLine(p)}${dealLine(p)}${bbdLine(p)}${ingLine(p)}<div class="zrow">${zhNote(p)}${priceTag(p)}${p.kg&&!isOOS(p)?"":ctrl(zi,"add")}</div>${p.kg&&!isOOS(p)?`<div class="zkg">${kgPick(zi)}</div>`:""}</div>`;}
+  $("zbox").innerHTML=`<div class="zgal"><img src="${src(G[zk]||p.img)}" alt="${p.zh} ${p.en}${many?` (${zk+1}/${G.length})`:""}" id="zimg">${many?`<button type="button" class="zarr l" id="zprev" aria-label="上一张 Previous photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="zarr r" id="znext" aria-label="下一张 Next photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="zdots" aria-hidden="true">${G.map((_,j)=>`<i${j===zk?' class="on"':""}></i>`).join("")}</div>`:""}</div><div class="zinfo"><button type="button" class="x zclose" id="zclose">${B("关闭","Close")}</button><div class="name lz">${p.zh}</div><div class="en le pen">${p.en}</div>${spX(p)?`<div class="spec">${B("规格","Size")}: ${sp(p.spec)}</div>`:""}${incLine(p)}${isAlc(p)?`<span class="age">18+ ${B("须年满18岁","only")} · ID may be checked</span>`:""}${isPre(p)?preLine(p):""}${whLine(p)}${caseLine(p)}${ukLine(p)}${vgLine(p)}${hlLine(p)}${dealLine(p)}${bbdLine(p)}${ingLine(p)}${coldLine(p)}<div class="zrow">${zhNote(p)}${priceTag(p)}${p.kg&&!isOOS(p)?"":ctrl(zi,"add")}</div>${p.kg&&!isOOS(p)?`<div class="zkg">${kgPick(zi)}</div>`:""}</div>`;}
 let zk=0,zsw=false;
 function zstep(d){const p=PRODUCTS[zi];const n=1+((p&&p.imgs)||[]).length;if(n<2)return;zk=(zk+d+n)%n;renderZoom();}
 /* 配料表：商品可写 "ingZh"、"ingEn"（过敏原用 **粗体**）、"contains"（如 "Soya, Wheat"）、"containsZh"（如 "大豆、小麦"） */
 function ingTxt(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+/* 22/12 店主同意：冷冻、冷藏商品点开后提示不参加全英包邮 */
+function coldLine(p){const z=inZone(p,"frozen")?["❄️ 冷冻商品","Frozen"]:inZone(p,"chilled")?["❄️ 冷藏商品","Chilled"]:null;
+  return z&&!isOOS(p)?`<div class="zcold"><span class="lz">${z[0]} · 不参加全英包邮</span> <span class="le">${z[1]} · excluded from free UK delivery</span></div>`:""}
 function ingLine(p){if(!p.ingZh&&!p.ingEn)return "";
   return `<details class="zing"><summary>${B("配料表","Ingredients")}</summary>${p.ingZh?`<p class="lz">${ingTxt(p.ingZh)}</p>`:""}${p.ingEn?`<p class="le">${ingTxt(p.ingEn)}</p>`:""}${p.contains||p.containsZh?`<p class="zall">${B("含过敏原","Contains")}：<b>${B(p.containsZh||p.contains,p.contains||p.containsZh)}</b></p>`:""}<p class="znote">${B("配料和过敏原可能会变，请以包装标签为准。","Ingredients and allergens may change — always check the label.")}</p></details>`}
 function openZoom(i){zi=i;zk=0;renderZoom();$("zoom").hidden=false;$("zclose").focus();}
@@ -4457,7 +4463,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-add],[data
   setQty(i,Math.round(n*100)/100);});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-kg]");if(!b)return;const i=+b.dataset.kg,w=+b.dataset.w;setQty(i,(cart[i]||0)===w?0:w);});
 function items(){return Object.keys(cart).map(i=>({p:PRODUCTS[i],i:+i,n:cart[i]})).filter(x=>x.p&&!isOOS(x.p));}
-function renderCart(){
+function renderCart(){syncDeals();
   const it=items(),count=it.reduce((s,x)=>s+(x.p.kg?1:x.n),0),deals=dealSavings(it),total=it.reduce((s,x)=>s+x.n*upr(x.p,x.n),0)-dealTotal(it);
   $("alcNote").hidden=!it.some(x=>isAlc(x.p));$("preNote").hidden=!it.some(x=>isPre(x.p));$("whNote").hidden=!it.some(x=>isWH(x.p));
   if(typeof deliveryMsg==="function")deliveryMsg();
@@ -4769,7 +4775,7 @@ body.has-cart #ddkp.bar{bottom:72px}
 #ddkp .later{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted,#5f6a60);font-size:13.5px;cursor:pointer;padding:6px 10px}
 </style>
 <script>(function(){
-  var ON=true;                /* 店主 05/12 19:47：先设计好，晚一点再上线。要上线时改成 true */
+  var ON=false;               /* 店主 22/12/2026 同意去掉「学做饭」浮窗（挡住特价和 WhatsApp）；要恢复改成 true */
   if(!ON)return;
   /* 规则（店主 05/12 19:51 同意）：新客人第一次打开一定弹；点了「去东东厨房」就不再弹；
      没点进去的，每天第一次打开弹一次，一共弹 3 天，之后不弹（店主 05/12 19:52）；
