@@ -4932,6 +4932,8 @@ body.has-cart #ddkp.bar{bottom:72px}
 <style>
 #ddapp{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8500;max-width:440px;margin:0 auto;background:var(--surface,#fffdf7);color:var(--ink,#1c2a22);border:1px solid var(--line,#e2dccb);border-radius:18px;box-shadow:0 10px 36px rgba(0,0,0,.22);padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #ddapp.on{transform:none}
+body.has-cart #ddapp{bottom:calc(var(--cb-h,72px) + 14px)}
+.wafab,.totop{margin-bottom:var(--app-h,0px)}
 #ddapp img{width:46px;height:46px;border-radius:12px;flex:0 0 auto}
 #ddapp .t{flex:1;min-width:0;font-size:14px;line-height:1.35}#ddapp .t b{display:block;font-size:15px;color:var(--green,#1f4d37)}#ddapp .t .le{display:block;font-size:12px;color:var(--muted,#6b746d)}
 #ddapp .go{flex:0 0 auto;border:0;border-radius:12px;background:var(--green,#1f4d37);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:11px 14px;cursor:pointer;white-space:nowrap}
@@ -4988,11 +4990,11 @@ async function enablePush(){
    hideBar();foot();alert0(B("✓ 已开启。有新货、特价、新菜会通知你。","✓ Alerts on. We’ll let you know about restocks, offers and new recipes."))}
  }catch(e){alert0(B("没开成，请稍后再试。","Couldn’t turn on alerts. Please try again later."))}}
 
-let bar=null;function hideBar(){if(bar){bar.classList.remove("on");setTimeout(()=>{bar&&bar.remove();bar=null},400)}}
+let bar=null;function hideBar(){document.documentElement.style.removeProperty("--app-h");if(bar){bar.classList.remove("on");setTimeout(()=>{bar&&bar.remove();bar=null},400)}}
 function showBar(kind){if(bar||document.getElementById("ddkp"))return false;bar=document.createElement("div");bar.id="ddapp";
  bar.innerHTML=kind==="push"?`<img src="icon-192.png?v=3" alt=""><div class="t"><b>${B("开启到货 / 特价通知","Turn on alerts")}</b>${B("新货、特价、东东厨房上新，第一时间知道","Restocks, offers and new recipes")}</div><button class="go">${B("开启","Turn on")}</button><button class="x" aria-label="关闭 Close">×</button>`
   :`<img src="icon-192.png?v=3" alt=""><div class="t"><b>${B("安装東東 App","Get the Dong Dong app")}</b>${B("一点就打开，下单更快，还能收到货通知","One tap to shop, plus restock alerts")}</div><button class="go">${B("安装","Install")}</button><button class="x" aria-label="关闭 Close">×</button>`;
- document.body.appendChild(bar);requestAnimationFrame(()=>requestAnimationFrame(()=>bar&&bar.classList.add("on")));
+ document.body.appendChild(bar);document.documentElement.style.setProperty("--app-h",bar.offsetHeight+16+"px");requestAnimationFrame(()=>requestAnimationFrame(()=>bar&&bar.classList.add("on")));
  bar.querySelector(".go").onclick=()=>kind==="push"?enablePush():install();
  bar.querySelector(".x").onclick=()=>{ls.set("dd-app-x-"+kind,String(Date.now()));hideBar()};return true}
 const recently=k=>{const t=+ls.get("dd-app-x-"+k)||0;return Date.now()-t<7*864e5};
@@ -5002,7 +5004,11 @@ function tick(tries){if(document.getElementById("ddkp")){if(tries<90)setTimeout(
  if(standalone())offerPush(false);else offerInstall()}
 /* 海报二维码带 ?app：扫进来就马上提示安装（不等、不算次数） */
 const fromPoster=/[?&]app(=|&|$)/.test(location.search);
-if(ON){if(fromPoster&&!standalone()){const k=document.getElementById("ddkp");if(k)k.remove();setTimeout(()=>{if(!showBar("install")&&isIOS)iosSheet(false)},1200)}else setTimeout(()=>tick(0),6000);}
+if(ON){if(fromPoster&&!standalone()){const k=document.getElementById("ddkp");if(k)k.remove();setTimeout(()=>{if(!showBar("install")&&isIOS)iosSheet(false)},1200)}else{
+ /* 店主 23/12/2026 同意：不再一打开就弹，客人这次看过或加购满 3 样不同商品才弹；商品弹窗开着就等关掉 */
+ const seen=new Set();let armed=false;
+ const go=()=>{const z=document.getElementById("zoom"),d=document.querySelector("dialog[open],.drawer:not([hidden])");if((z&&!z.hidden)||d||document.body.style.overflow==="hidden"){setTimeout(go,1500);return}tick(0)};
+ document.addEventListener("click",e=>{if(armed||!e.target.closest)return;const b=e.target.closest("[data-zoom],[data-add]");if(!b)return;seen.add(b.dataset.zoom??b.dataset.add);if(seen.size>=3){armed=true;setTimeout(go,1500)}},true)}}
 
 /* 页脚：随时可以装 App / 开通知 */
 function foot(){const f=document.querySelector("footer .wrap");if(!f)return;let el=document.getElementById("ddappf");if(!el){el=document.createElement("div");el.id="ddappf";el.className="ddappf";f.insertBefore(el,f.children[2]||null)}
