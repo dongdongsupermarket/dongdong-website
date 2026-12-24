@@ -2757,7 +2757,7 @@ const HOURS=[[11,18],[11,19],[11,19],[11,19],[11,19],[11,19],[11,19]];
 /* 特别营业时间（黑豹 23/12/2026 来信）：键 yyyy-mm-dd，null=休息；HOLI_NOTE 在 HOLI_END 之后自动不显示 */
 const SPECIAL_HOURS={"2026-12-24":[11,18],"2026-12-25":null,"2026-12-26":[11,18]};
 const HOLI_END=new Date(2026,11,26,23,59,59);
-const HOLI_NOTE=['圣诞营业时间：12月24日（平安夜）11:00–18:00；12月25日（圣诞节）全天休息，不安排自提；12月26日（Boxing Day）11:00–18:00。24日、26日请在 18:00 前到店自提，自提订单以门店回复确认为准。','Christmas opening: 24 Dec (Christmas Eve) 11:00–18:00; 25 Dec (Christmas Day) closed, no collections; 26 Dec (Boxing Day) 11:00–18:00. On 24 and 26 Dec please collect before 18:00. Collection orders are confirmed by our reply.'];
+const HOLI_NOTE=['<b>圣诞安排：送货和自提都有</b><br>🚚 <b>送货：24/12、26/12 正常送货</b><br>🏪 <b>门店和自提：</b>24/12、26/12 11:00–18:00，请在 18:00 前到店；自提订单以门店回复确认为准<br>❌ <b>25/12 圣诞节休息：</b>不送货，也不能自提','<b>Christmas: delivery and collection both available</b><br>🚚 <b>Delivery: running as normal on 24 and 26 Dec</b><br>🏪 <b>Shop and collection:</b> 24 and 26 Dec, 11:00–18:00, please come before 18:00; collection orders are confirmed by our reply<br>❌ <b>25 Dec, Christmas Day:</b> closed, no delivery or collection'];
 const DAYS=[["周日","Sun"],["周一","Mon"],["周二","Tue"],["周三","Wed"],["周四","Thu"],["周五","Fri"],["周六","Sat"]];
 
 const zoneOf=p=>(CATS.find(c=>c.id===p.c)||{}).z;
