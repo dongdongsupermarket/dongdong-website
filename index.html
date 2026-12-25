@@ -4875,7 +4875,7 @@ const PROMOS=[];
    每个电话每个码只能用一次（记在会员后台 used 里，只存打乱后的编号，不存电话）。
    特价、预订鲜肉烧腊、批发不算进门槛；特价要算就写 saleCounts:true。到期自动停。没有能用的码时，购物车不显示这一格。 */
 const CODES=[
-  {code:"DONG2026",from:"25/12/2026",until:"31/12/2026",tiers:[[30,2]],saleCounts:false},
+  {code:"DONG2026",from:"25/12/2026",until:"31/12/2026",tiers:[[30,2]],saleCounts:true},
 ];
 const liveCodes=()=>CODES.filter(c=>today0>=ukDate(c.from)&&today0<=ukDate(c.until));
 let CODE=null,codeSt="",codeErr="",codeKey="",codeClaim=null;/* codeSt: ""没电话 / wait 核对中 / ok / used / err 连不上 */
