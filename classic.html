@@ -4379,7 +4379,62 @@ function cleanQ(raw){let q=toSimp(String(raw||"")).replace(/[\uff01-\uff5e]/g,c=
 /* 搜索词正好是某商品的旧名/简称（kw 里整词）时，把它排到最前 */
 /* 15/12：搜索词本身是分类词（rice、egg、beef、火锅…）时，只把那个分类里的商品提前，不让「kw 里带这个词」的酱料等抢到最前 */
 function qCats(q){const l=q.toLowerCase();const S=new Set();if(QCMAP[l])S.add(QCMAP[l]);for(const id in CATKW){const k=" "+CATKW[id]+" ";if(k.includes(" "+l+" ")||k.includes(" "+l+"s "))S.add(id)}return S}
-function searchAll(raw){const r=searchAll0(raw);const q=cleanQ(raw).trim();if(!q||!Array.isArray(r))return r;const QS=qCats(q);let ex=r.filter(p=>p&&((p.kw||"").split(/\s+/).includes(q)||(p.zh||"").replace(/\s+/g,"")===q.replace(/\s+/g,"")));if(QS.size)ex=ex.filter(p=>QS.has(p.c)||(p.zh||"").replace(/\s+/g,"")===q.replace(/\s+/g,""));return ex.length?[...ex,...r.filter(x=>!ex.includes(x))]:r}
+/* 店主 26/12/2026：所有搜索都按「最相符的排最前，同样相符的，14 天内新到的再往前」。
+   肉、鱼、虾、丸子、饺子、葱姜蒜这些词字面上到处都有（虾饺、牛肉面），在 INTENT 里写明什么才算它本身；其他词走 srGeneric */
+const inC=(...c)=>p=>c.includes(p.c);const nmC=(re,...c)=>p=>c.includes(p.c)&&re.test(nameOf(p));
+const rawMeat=re=>p=>(p.c==="freshmeat"||p.c==="meat")&&re.test(nameOf(p));
+const DUMP=[nmC(/水饺|饺子|煎饺|锅贴|dumpling|gyoza/,"dumpling"),inC("dumpling"),inC("pastry"),nmC(/饺|云吞/,"dimsum")];
+const SNACKC=["dumpling","dimsum","bun","roll"];
+const INTENT=[
+ [/^(食用|食|煮食|炒菜)?油$|^(cooking )?oils?$/,[inC("oil"),nmC(/油/,"soy","oyster","chilli")]],
+ [/^花生(米|仁)?$|^peanuts?$/,[nmC(/花生|peanut/,"beans","nuts"),nmC(/花生/,"tangyuan","biscuit","sweets","softdrink")]],
+ [/^(大|白|生|冻|冷冻|鲜)*虾仁$|^(raw )?peeled (prawn|shrimp)s?$/,[nmC(/虾仁|peeled/,"seafood"),nmC(/虾/,"seafood"),nmC(/虾滑|虾丸/,"hotpot"),inC(...SNACKC)]],
+ [/^(新鲜|鲜)?(鸡)?蛋$|^eggs?$/,[inC("eggs"),nmC(/皮蛋|咸鸭?蛋/,"canned","ready"),nmC(/蛋/,"meatsnack")]],
+ [/^(馄饨|云吞|抄手|wontons?)$/,[nmC(/云吞|馄饨/,"dimsum","dumpling"),nmC(/云吞|馄饨/,"pastry"),nmC(/云吞|馄饨/,"soup"),inC("pastry")]],
+ [/^(米粉|米线)$|^rice (noodle|vermicelli)s?$/,[nmC(/米粉|米线/,"vermicelli"),inC("vermicelli"),nmC(/米粉|米线/,"instnoodle","inst5","cupnoodle")]],
+ [/^(大|白|冻|冷冻|鲜|新鲜|生|海|冰鲜)?虾(类)?$|^(frozen |king |raw |fresh )*(prawn|shrimp)s?$/,[p=>p.c==="seafood"&&/虾|prawn|shrimp/.test(nameOf(p))&&!/虾米|虾皮|dried|面包糠|熟|cooked|breaded/.test(nameOf(p)),nmC(/面包糠|熟|cooked|breaded/,"seafood"),nmC(/虾米|虾皮|dried/,"seafood"),nmC(/虾滑|虾丸/,"hotpot"),inC(...SNACKC),inC("hotpot")]],
+ [/^(鲜|新鲜|冻|冷冻|活|海)?鱼(类|肉)?$|^(fresh |frozen )?fish$/,[inC("freshfish"),nmC(/鱼(?!滑|筒|柳味)|鳗|鳝|鲭/,"seafood"),nmC(/鱼滑/,"seafood"),nmC(/鱼丸|鱼饼|鱼豆腐|豆腐鱼/,"hotpot"),inC("hotpot"),inC(...SNACKC),inC("canned")]],
+ [/^(鲜|新鲜)?牛(肉)?$|^(fresh )?beef$/,[rawMeat(/牛腩|牛肋|牛腱|金钱腱|牛肉/),nmC(/牛肉卷/,"hotpot"),nmC(/牛/,"luwei"),nmC(/牛|金钱肚/,"meat"),nmC(/牛/,"hotpot"),inC(...SNACKC),inC("canned","ready"),nmC(/牛/,"meatsnack")]],
+ [/^(鲜|新鲜)?猪(肉)?$|^(fresh )?pork$/,[rawMeat(/五花肉|排骨|猪肉馅|猪蹄|汤骨/),nmC(/猪肉卷/,"hotpot"),inC("roastmeat"),nmC(/猪|大肠/,"meat","freshmeat"),nmC(/猪/,"hotpot"),inC("sausage"),inC("ready"),inC(...SNACKC)]],
+ [/^(羊|羊肉)$|^lamb$|^mutton$/,[nmC(/羊肉卷/,"hotpot"),inC("meat","freshmeat"),inC(...SNACKC),inC("hotpot")]],
+ [/^(鲜|新鲜|冻)?鸡(肉)?$|^(fresh |frozen )?chicken$/,[rawMeat(/老鸡|鸡翅|鸡腿|鸡胸/),nmC(/鸡/,"luwei"),nmC(/鸡/,"meat"),nmC(/鸡/,"ready"),nmC(/鸡/,"meatsnack"),inC(...SNACKC)]],
+ [/^(鸭|鸭肉|鸭子)$|^duck$/,[nmC(/鸭/,"meat","freshmeat","luwei","roastmeat"),nmC(/鸭/,"meatsnack"),nmC(/鸭/,"hotpot","ready"),inC(...SNACKC)]],
+ [/^(鲜|新鲜|冻|冷冻)?肉(类)?$|^meats?$/,[inC("freshmeat"),inC("meat"),inC("roastmeat"),nmC(/肉卷/,"hotpot"),inC("luwei"),inC("sausage")]],
+ [/^(鸡爪|凤爪)$|^chicken feet$/,[nmC(/鸡爪/,"meat"),nmC(/凤爪/,"ready"),nmC(/凤爪|鸡爪/,"meatsnack")]],
+ [/^(鱿鱼)$|^squid$/,[nmC(/鱿鱼/,"seafood"),nmC(/鱿鱼/,"meatsnack")]],
+ [/^(丸子|丸|火锅丸子|肉丸|火锅丸)$|^(meat ?)?balls?$/,[nmC(/丸/,"hotpot"),nmC(/虾滑|鱼滑/,"hotpot","seafood"),nmC(/鱼饼|鱼豆腐|豆腐鱼|珍珠包|福袋|一品锅|六合一/,"hotpot"),inC("hotpot")]],
+ [/^(饺子|水饺|饺|速冻饺子|速冻水饺)$|^(frozen )?dumplings?$|^jiaozi$/,DUMP],
+ [/^(煎饺|锅贴)$|^gyozas?$|^pot ?stickers?$/,[nmC(/煎饺|锅贴|gyoza/,"dumpling"),...DUMP]],
+ [/^(包子|包)$|^(bao|bao buns?|buns?)$/,[p=>p.c==="bun"&&/包/.test(String(p.zh))&&!/刈包/.test(p.zh),inC("bun"),nmC(/包/,"dimsum"),inC("bread")]],
+ [/^(小|大|香|青)?葱$|^spring onions?$/,[nmC(/葱/,"veg"),nmC(/葱/,"wsveg")]],
+ [/^(生|老|鲜)?姜$|^ginger$/,[p=>p.c==="veg"&&p.zh.trim()==="姜",nmC(/姜/,"veg","wsveg")]],
+ [/^(大)?蒜(头)?$|^garlic$/,[nmC(/蒜/,"veg"),nmC(/蒜/,"wsveg")]],
+ [/^(蘑菇|菌菇|鲜菇|香菇|菇)$|^mushrooms?$/,[(p,q)=>p.c==="veg"&&nameOf(p).includes(q),nmC(/菇|mushroom/,"veg"),nmC(/菇/,"wsveg"),nmC(/菇|木耳/,"dried")]],
+ [/^(鲜|红|青|小米)?辣椒$|^chill?i(es|s)?$/,[nmC(/椒/,"veg"),nmC(/椒/,"wsveg"),nmC(/辣椒/,"spice"),inC("chilli")]],
+ [/^(青菜|绿叶菜|叶菜)$|^(leafy )?greens$/,[nmC(/上海青|小白菜|菜心|大白菜|芥菜|芥兰|菠菜|生菜|油麦|空心菜|通菜|娃娃菜|茼蒿|豆苗/,"veg"),inC("veg"),inC("wsveg")]]
+];
+const HOT=["李锦记特级鲜味生抽","李锦记特级老抽","李锦记熊猫牌鲜味蚝油","李锦记旧庄特级蚝油","李锦记纯酿陈醋",
+    "海天酱油鲜味生抽","海天招牌老抽王","海天上等鲜蚝油","海天招牌鲜蚝油","海天陈醋",
+    "珠江桥牌生抽王","珠江桥牌老抽王"];
+  const nz=x=>String(x||"").replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z&'.\s]+/g,"");const HOTN=HOT.map(nz);const HOTR=p=>{const k=HOTN.indexOf(nz(p.zh));return k<0?999:k};
+const srFresh=p=>{let b=99;for(const t of [p.arr,isNew(p)?p.new:""]){if(!t)continue;const d=Math.round((today0-ukDate(t))/864e5);if(d>=0&&d<=NEW_DAYS&&d<b)b=d;}return b;};
+const SRX=/^(豆腐|tofu)$/;
+function srGeneric(q){const C=new Set(qCats(q));if(QCMAP[q]){C.clear();C.add(QCMAP[q]);}const cj=CJK.test(q);
+ const re=cj?null:new RegExp("(^|[^a-z0-9])"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(e?s)?(?=[^a-z0-9]|$)");
+ const core=p=>toSimp(String(p.zh||"")).replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z0-9&'.\s]+$/,"").trim().toLowerCase();
+ return p=>{const has=cj?cjIn(nameOf(p),q):re.test(nameOf(p));const c=C.has(p.c);if(SRX.test(q)&&!c)return 60;
+  const fill=!c&&/水饺|小笼包|煎包|蒸包/.test(core(p)),end=cj&&!fill&&core(p).endsWith(q); /* fill：饺子包子的馅料，不算它本身 */if(C.size?c&&has:end)return 0;if(c)return 1;if(end)return 2;if(has)return 3;return 50;};}
+function srRank(raw,list){const q=toSimp(cleanQ(raw)).toLowerCase().replace(/chilli/g,"chili").trim();if(!q||!list||list.length<2)return list;
+ if(q==="水"||q==="water")return list; /* 「水」有自己的固定顺序 */
+ const it=INTENT.find(x=>x[0].test(q));let L=list.slice();
+ if(it)PRODUCTS.forEach(p=>{if(!p.off&&!L.includes(p)&&it[1][0](p,q))L.push(p);});
+ const hot=it?()=>999:HOTR;
+ const g=it?p=>{const i=it[1].findIndex(f=>f(p,q));return i<0?90:i;}:srGeneric(q);
+ if(!it)L=slotArrange(L);
+ const pos=new Map(L.map((p,i)=>[p,i]));
+ return L.map(p=>{const t=g(p);return {p,h:hot(p),t,f:t<50?srFresh(p):0};}).sort((a,b)=>a.h-b.h||a.t-b.t||a.f-b.f||pos.get(a.p)-pos.get(b.p)).map(x=>x.p);}
+function searchAll(raw){return srRank(raw,searchAll1(raw));}
+function searchAll1(raw){const r=searchAll0(raw);const q=cleanQ(raw).trim();if(!q||!Array.isArray(r))return r;const QS=qCats(q);let ex=r.filter(p=>p&&((p.kw||"").split(/\s+/).includes(q)||(p.zh||"").replace(/\s+/g,"")===q.replace(/\s+/g,"")));if(QS.size)ex=ex.filter(p=>QS.has(p.c)||(p.zh||"").replace(/\s+/g,"")===q.replace(/\s+/g,""));return ex.length?[...ex,...r.filter(x=>!ex.includes(x))]:r}
 function searchAllR(q){const r=searchAll(q);window.__po=!!(r&&r.length&&!((window.__fullHits||0)>0));return r;}
 function searchAll0(raw){raw=cleanQ(raw);const r0=_searchAll(raw);const q=raw.trim();
   if((window.__fullHits||0)>0)return r0;
@@ -4412,10 +4467,7 @@ function _searchAll(raw){raw=toSimp(raw);const q=raw.toLowerCase().replace(/chil
     if(r.every(v=>v>0)||nin(p))full.push({p,i,sc});
     else if(toks.length>1&&r.some((v,j)=>v>=1.8&&toks[j].length>=3))part.push({p,i,sc});});
   /* 热卖商品搜索时排最前：李锦记 → 海天 → 珠江桥（只排这几样主打货，其他照常按相关度） */
-  const HOT=["李锦记特级鲜味生抽","李锦记特级老抽","李锦记熊猫牌鲜味蚝油","李锦记旧庄特级蚝油","李锦记纯酿陈醋",
-    "海天酱油鲜味生抽","海天招牌老抽王","海天上等鲜蚝油","海天招牌鲜蚝油","海天陈醋",
-    "珠江桥牌生抽王","珠江桥牌老抽王"];
-  const nz=x=>String(x||"").replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z&'.\s]+/g,"");const HOTN=HOT.map(nz);const hr=p=>{const k=HOTN.indexOf(nz(p.zh));return k<0?999:k};
+  const hr=HOTR;
   const qe=q.replace(/chili/g,"chilli");const QX={"豆腐":["鱼豆腐","豆腐鱼","豆腐包","豆腐福袋","海鲜豆腐","海藻豆腐","鱼饼","煎饺"],"tofu":["fish tofu","seafood tofu","fish"]}[q]||[];const xr=p=>QX.some(x=>nameOf(p).includes(x))?1:0;const ew=p=>{if(xr(p))return 0;const z=String(p.zh||"").replace(/（[^）]*）|\([^)]*\)/g,"").trim().toLowerCase(),e=String(p.en||"").replace(/\([^)]*\)/g,"").trim().toLowerCase();return (z.endsWith(q)||e.endsWith(q)||e.endsWith(qe))?1:0};
   const QC=QCMAP[q];const QCS=QC?null:new Set(Object.keys(CATKW).filter(id=>{const k=" "+CATKW[id]+" ";return k.includes(" "+q+" ")||k.includes(" "+q+"s ")}));const cb=p=>QC?(p.c===QC?1:0):(QCS.size&&QCS.has(p.c)?1:0);
   const HQ=CJK.test(q)&&q.length>=2&&!/\s/.test(q);const GH=CJK.test(q)&&!/\s/.test(q)?_QG.cj.get(q):null;const gh=p=>{if(!GH)return 0;sgExtra(p);return p._sgi.some(gi=>GH.has(gi)&&p._sge.has(gi))?120:p._sgi.some(gi=>GH.has(gi)&&p._sgh.has(gi))?96:0};const hd=p=>{const g0=gh(p);if(!HQ)return g0;const r0=hd0(p);return r0>g0?r0:g0};const hd0=p=>{const z=String(p.zh||"").replace(/（[^）]*）|\([^)]*\)/g,"").replace(/[A-Za-z&'.]+/g," ").trim();const i=z.indexOf(q);if(i<0)return 0;const nx=z.slice(i+q.length).trim();if(!nx||/^[\d\s×x个只盒包装袋瓶罐片根条块提]+/.test(nx)&&!/[\u4e00-\u9fff]{2,}/.test(nx.replace(/[个只盒包装袋瓶罐片根条块提]/g,"")))return 100-Math.min(i,90);return 0}; /* 名字以搜索词结尾（主体就是它）的排前面：搜「鸡蛋」先出鸡蛋，不是鸡蛋面 */
@@ -4470,7 +4522,7 @@ function render(){
     :zone==="new"?PRODUCTS.filter(isNew)
     :zone==="arr"?PRODUCTS.filter(isArr)
     :PRODUCTS.filter(p=>inZone(p,zone)&&(cat==="all"||inCat(p,cat)))).slice().sort((a,b)=>q?0:((zone==="sale"?byNewest(a,b):0)||(zone==="arr"?((isNew(b)?1:0)-(isNew(a)?1:0)):0))); /* 新到货区：新品排前，回货排后 */ /* 售罄排到最后（搜索时由 searchAll 排：同类有货→同类售罄→其他） */
-  if(!q&&cat!=="all"&&subList(cat))list=arrangeSub(list,cat);else list=slotArrange(list);
+  if(!q&&cat!=="all"&&subList(cat))list=arrangeSub(list,cat);else if(!q)list=slotArrange(list); /* 搜索时由 srRank 排好，不再打乱 */
   /* 店主 02/12：有货的排前面，售罄的一律放最后（顺序不变，只把售罄挪到后面） */
   list=list.filter(p=>!isOOS(p)).concat(list.filter(isOOS));
   const fullList=list,oosN=fullList.filter(isOOS).length;if(inStockOnly)list=list.filter(p=>!isOOS(p));
