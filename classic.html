@@ -2765,10 +2765,10 @@ const PRODUCTS=CATS.flatMap(c=>PRODUCTS_RAW.filter(p=>p.c===c.id&&!p.off)) /* of
 PRODUCTS.forEach(p=>{if(p.per&&!p._per){p._per=1;p._sp0=p.spec;p.spec=(p.spec?p.spec+" · ":"")+p.per}});  // "per": "每扇约1.2kg approx. 1.2kg each" 按重量卖的商品每包大概多重
 // 营业时间：0=周日 … 6=周六；null 为休息
 const HOURS=[[11,18],[11,19],[11,19],[11,19],[11,19],[11,19],[11,19]];
-/* 特别营业时间（黑豹 23/12/2026 来信）：键 yyyy-mm-dd，null=休息；HOLI_NOTE 在 HOLI_END 之后自动不显示 */
-const SPECIAL_HOURS={"2026-12-24":[11,18],"2026-12-25":null,"2026-12-26":[11,18]};
-const HOLI_END=new Date(2026,11,26,23,59,59);
-const HOLI_NOTE=['<b>圣诞安排：送货和自提都有</b><br>🚚 <b>送货：24/12、26/12 正常送货</b><br>🏪 <b>门店和自提：</b>24/12、26/12 11:00–18:00，请在 18:00 前到店；自提订单以门店回复确认为准<br>❌ <b>25/12 圣诞节休息：</b>不送货，也不能自提','<b>Christmas: delivery and collection both available</b><br>🚚 <b>Delivery: running as normal on 24 and 26 Dec</b><br>🏪 <b>Shop and collection:</b> 24 and 26 Dec, 11:00–18:00, please come before 18:00; collection orders are confirmed by our reply<br>❌ <b>25 Dec, Christmas Day:</b> closed, no delivery or collection'];
+/* 特别营业时间（元旦：店主 27/12/2026，照总监海报）：键 yyyy-mm-dd，null=休息；HOLI_NOTE 在 HOLI_END 之后自动不显示 */
+const SPECIAL_HOURS={"2026-12-31":[11,18],"2027-01-01":[11,18]};
+const HOLI_END=new Date(2027,0,2,23,59,59);
+const HOLI_NOTE=['<b>元旦营业时间</b><br>🏪 <b>31/12、01/01：</b>11:00–18:00，请在 18:00 前到店<br>✅ <b>02/01 起：</b>正常营业<br>祝大家元旦快乐！','<b>New Year opening hours</b><br>🏪 <b>31 Dec and 1 Jan:</b> 11:00–18:00, please come before 18:00<br>✅ <b>From 2 Jan:</b> open as usual<br>Happy New Year!'];
 const DAYS=[["周日","Sun"],["周一","Mon"],["周二","Tue"],["周三","Wed"],["周四","Thu"],["周五","Fri"],["周六","Sat"]];
 
 const zoneOf=p=>(CATS.find(c=>c.id===p.c)||{}).z;
@@ -4961,7 +4961,7 @@ const d=now.getDay(),h=now.getHours()+now.getMinutes()/60;
 $("hours").innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr class="${i===d?"today":""}"><td>${B(DAYS[i][0],DAYS[i][1],"en")}</td><td>${HOURS[i]?fmt(HOURS[i][0])+" – "+fmt(HOURS[i][1]):B("休息","Closed")}</td></tr>`).join("");
 const _hk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 const t=(_hk in SPECIAL_HOURS)?SPECIAL_HOURS[_hk]:HOURS[d],open=t&&h>=t[0]&&h<t[1];
-if(now<=HOLI_END){const _n=`<div class="holinote" style="font-size:14px;line-height:1.5;background:#fff4d6;border:1px solid #e8c45a;border-radius:8px;padding:10px 12px;margin:10px 0;color:#5a4300"><b>🎄</b> ${B(HOLI_NOTE[0],HOLI_NOTE[1],"blk")}</div>`;
+if(now<=HOLI_END){const _n=`<div class="holinote" style="font-size:14px;line-height:1.5;background:#fff4d6;border:1px solid #e8c45a;border-radius:8px;padding:10px 12px;margin:10px 0;color:#5a4300"><b>🎉</b> ${B(HOLI_NOTE[0],HOLI_NOTE[1],"blk")}</div>`;
   {const _h=document.querySelector(".pv-hero")||document.querySelector("section.hero");const _w=_n.replace("holinote","holinote holitop");_h?_h.insertAdjacentHTML("afterend",_w):$("products").insertAdjacentHTML("afterbegin",_n);}$("hours").insertAdjacentHTML("afterend",_n);$("pickupNote").insertAdjacentHTML("afterend",_n);}
 $("openText").innerHTML=open?`${B("营业中","Open now")} · ${B("至","until")} ${fmt(t[1])}`:B("已打烊","Closed now");
 $("dot").classList.toggle("closed",!open);
