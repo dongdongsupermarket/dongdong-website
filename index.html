@@ -1254,7 +1254,7 @@ const PRODUCTS_RAW=[
  {"c": "seafood", "zh": "Gold Ribbon 冰鲜软壳蟹", "en": "Gold Ribbon Frozen Soft-Shell Crab", "kw": "冰鲜软壳蟹 软壳蟹 螃蟹", "spec": "1kg", "price": 29.95, "img": "img/hd4_softshellcrab1kg.jpg"},
 {"c": "seafood", "zh": "金丝带 Gold Ribbon 面包糠蝴蝶虾", "en": "Gold Ribbon 金丝带 Breaded Butterfly King Prawn", "spec": "500g", "price": 7.49, "img": "img/hd_gr_butterfly500.jpg", "arr": "17/11/2026"},
 {"c": "seafood", "zh": "Ocean Pearl 面包糠蟹钳（蟹味）", "en": "Ocean Pearl Breaded Crab Flavour Claws", "spec": "330g（10 只 10 pcs）", "price": 5.99, "img": "img/hd_op_crabclaw330.jpg", "arr": "17/11/2026"},
-{"c": "seafood", "zh": "寿司虾（熟）", "en": "Cooked Shrimp for Sushi (Sushi Ebi)", "price": 11.5, "img": "img/hd_sushi_ebi.jpg", "arr": "17/11/2026", "spec": "255g（30 只 30 pcs）", "oos": true},
+{"c": "seafood", "zh": "寿司虾（熟）", "en": "Cooked Shrimp for Sushi (Sushi Ebi)", "price": 11.5, "img": "img/hd_sushi_ebi.jpg", "arr": "17/11/2026", "spec": "255g（30 只 30 pcs）", "oos": true, "onl": true},
  {"c": "seafood", "zh": "Kim Son 七星鱼滑", "en": "Kim Son Featherback Fish Paste", "spec": "500g", "price": 7.69, "img": "img/nw_p4_03.jpg", "kw": "20401"},
  {"c": "seafood", "zh": "Holmes 海鲜杂锦", "en": "Holmes Seafood Mix", "spec": "400g", "price": 5.29, "img": "img/p4_04.jpg", "kw": "FEH801A"},
  {"c": "hotpot", "zh": "京厨羊肉卷", "en": "Beijing Food Hot Pot Lamb Rolls", "spec": "400g", "price": 7.49, "img": "img/nw_p5_01.jpg", "kw": "京厨火锅羊肉卷 京厨 Jingchu BF 京厨 Beijing Food 火锅羊肉卷 Beijing Food Hot Pot Mutton Rolls", "arr": "24/12/2026"},
@@ -3718,7 +3718,8 @@ const isPre=p=>!!(p&&p.pre&&((p.pre.days&&p.pre.days.length)||(p.pre.dates&&p.pr
 // 仓库货（仅限网上预订）：商品加 "wh": true 或 "wh": {"lead": 2}（提前几天，默认 1 天）；放在 "online" 分区或加 also
 const isWH=p=>!!(p&&p.wh);
 const whLead=p=>(typeof p.wh==="object"&&p.wh.lead)||"1–3";
-function whLine(p){if(!isWH(p))return "";const d=whLead(p);return `<div class="whline"><span class="whtag">${B("仅限网上预订","Online order only")}</span> ${B(`仓库货，需提前 ${d} 天预订`,`From our warehouse, order ${d} day${d==1?"":"s"} ahead`)}</div>`;}
+// 只限线上购买（店主 27/12/2026）：货在店里库房、货架上没有的，商品加 "onl": true。跟仓库货 wh 不同：不用提前几天预订
+function whLine(p){if(p&&p.onl&&!isWH(p))return `<div class="whline"><span class="whtag">${B("只限线上购买","Online only")}</span> ${B("店内货架上没有，请在网上下单","Not on our shop shelves, please order online")}</div>`;if(!isWH(p))return "";const d=whLead(p);return `<div class="whline"><span class="whtag">${B("仅限网上预订","Online order only")}</span> ${B(`仓库货，需提前 ${d} 天预订`,`From our warehouse, order ${d} day${d==1?"":"s"} ahead`)}</div>`;}
 function londonToday(){const d=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/London"}));d.setHours(0,0,0,0);return d;}
 /* 临时加一次到货：在对应分类里写日期（dd/mm/yyyy），过期的会自动不显示。例：freshmeat:["03/12/2026"] */
 const PRE_EXTRA={freshmeat:["24/12/2026"],roastmeat:["24/12/2026"],freshfish:[]};
