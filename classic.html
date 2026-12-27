@@ -127,7 +127,7 @@ h2 .en{font-family:var(--en-display);font-weight:400;font-size:.65em;letter-spac
 .sugg .sp .sn{flex:1;min-width:0;font-size:14px}.sugg .sp .sn small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sugg .sp .spr{font-weight:700;white-space:nowrap}.sugg .sp .spr s{display:block;font-weight:400;color:var(--muted);font-size:11px;text-align:right}
 .sugg .sh{font-size:11px;letter-spacing:.08em;color:var(--muted);padding:8px 14px 2px;text-transform:uppercase}
-.sugg .sp.oos{opacity:.55}
+.sugg .sp.oos .spr{opacity:.5}.sugg .soos{display:inline-block;background:#3a3a3a;color:#fff;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px}
 .search input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .cats button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -3475,11 +3475,11 @@ function suggest(raw){const box=$("sugg");if(!box||!SUGGEST_ON)return;if(documen
   if(v.length>=1&&!lat){seen.add(v);out.unshift(v);}
   for(const o of pyT){if(out.length>=(o.s>1?5:3))break;if(seen.has(o.t))continue;seen.add(o.t);out.push(o.t);}
   for(const o of sw.concat(inc)){if(out.length>=6)break;const k=o.t.toLowerCase();if(seen.has(k))continue;let n=0;try{n=searchAll(o.t).length}catch(e){}if(!n)continue;seen.add(k);out.push(o.t);}
-  const _P=P.filter(p=>!p.off),terms=out.slice(0,6),prods=_P.filter(p=>!isOOS(p)).concat(_P.filter(isOOS)).slice(0,5);
+  const _P=P.filter(p=>!p.off),terms=out.slice(0,6),prods=_P.slice(0,5); /* 店主 27/12/2026：售罄的照常排、照常出来，只标「售罄」，不往后挪 */
   if(!terms.length&&!prods.length){box.hidden=true;return;}
   let h=terms.map(t=>`<button type="button" class="st" data-sq="${t.replace(/"/g,"&quot;")}">${SVGQ}<b>${t}</b></button>`).join("");
   if(prods.length)h+=`<div class="sh">${B("商品","Products")}</div>`+prods.map(p=>{const i=PRODUCTS.indexOf(p),o=isOOS(p);
-    return `<button type="button" class="sp${o?" oos":""}" data-sp="${i}">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:""}<span class="sn"><span class="lz">${p.zh}</span><span class="le blk">${p.en}</span><small>${spX(p)?sp(p.spec):""}${o?" · "+B("售罄","Sold out"):""}</small></span><span class="spr">${money(p.price)}${onSale(p)?`<s>${money(p.was)}</s>`:isDrop(p)?`<small class="dropwas">${B("原","was")} ${money(p.pd)}</small>`:""}</span></button>`;}).join("");
+    return `<button type="button" class="sp${o?" oos":""}" data-sp="${i}">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:""}<span class="sn"><span class="lz">${p.zh}</span><span class="le blk">${p.en}</span><small>${spX(p)?sp(p.spec):""}${o?`<span class="soos">${B("售罄","Sold out")}</span>`:""}</small></span><span class="spr">${money(p.price)}${onSale(p)?`<s>${money(p.was)}</s>`:isDrop(p)?`<small class="dropwas">${B("原","was")} ${money(p.pd)}</small>`:""}</span></button>`;}).join("");
   if(box._h!==h){box.innerHTML=h;box._h=h;suggSel=-1;}box.hidden=false;}
 function suggHide(){const b=$("sugg");if(b)b.hidden=true;suggSel=-1;}
 if($("sugg")){
@@ -4569,7 +4569,8 @@ function render(){
     :PRODUCTS.filter(p=>inZone(p,zone)&&(cat==="all"||inCat(p,cat)))).slice().sort((a,b)=>q?0:((zone==="sale"?byNewest(a,b):0)||(zone==="arr"?((isNew(b)?1:0)-(isNew(a)?1:0)):0))); /* 新到货区：新品排前，回货排后 */ /* 售罄排到最后（搜索时由 searchAll 排：同类有货→同类售罄→其他） */
   if(!q&&cat!=="all"&&subList(cat))list=arrangeSub(list,cat);else if(!q)list=slotArrange(list); /* 搜索时由 srRank 排好，不再打乱 */
   /* 店主 02/12：有货的排前面，售罄的一律放最后（顺序不变，只把售罄挪到后面） */
-  list=list.filter(p=>!isOOS(p)).concat(list.filter(isOOS));
+  /* 店主 27/12/2026：搜索时不挪，售罄的跟有货时排在同一个位置，只显示「售罄」，免得客人以为店里没卖 */
+  if(!q)list=list.filter(p=>!isOOS(p)).concat(list.filter(isOOS));
   const fullList=list,oosN=fullList.filter(isOOS).length;if(inStockOnly)list=list.filter(p=>!isOOS(p));
   const z=liveZones.find(x=>x.id===zone);
   const tog=`<label class="stockonly"><input type="checkbox" data-stockonly${inStockOnly?" checked":""}><span class="sw" aria-hidden="true"></span>${B("只看有货","In stock only")}</label>`;
