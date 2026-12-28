@@ -3525,7 +3525,7 @@ function londonToday(){const d=new Date(new Date().toLocaleString("en-US",{timeZ
 const PRE_DATES=[];
 const PRE_CUT=9;
 /* 固定到货日里跳过这些日子（休息、不到货）。商品的 pre 里加 "noExtra": true，表示临时加的那次没有它。店主 23/12 要求，请勿删除 */
-const PRE_SKIP=["25/12/2026"];
+const PRE_SKIP=["25/12/2026","01/01/2027"];
 const pDate=x=>{const[a,b,c]=x.split("/").map(Number);return new Date(c,b-1,a)};
 const preSkip=d=>PRE_SKIP.some(x=>+pDate(x)===+d);
 function londonHour(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/London"})).getHours();}
