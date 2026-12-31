@@ -3502,7 +3502,9 @@ function suggHide(){const b=$("sugg");if(b)b.hidden=true;suggSel=-1;}
 if($("sugg")){
   /* 27/12/2026 客人反映：拼音打字时不出提示词。20/12 为总监「不出候选字」关掉过（后来查到是苹果自己的毛病，不是这里引起的），现在恢复：
      还没选字时按字母给建议，但停手久一点（260ms）才画，内容没变就不重画，尽量不打扰输入法；整页商品仍等选完字再搜 */
-  $("q").addEventListener("input",e=>{clearTimeout(suggT);const v=e.target.value,c=qComp||e.isComposing;suggT=setTimeout(()=>suggest(v),c?260:120);});
+  /* 31/12/2026：苹果手机从桌面图标打开时，系统自己的候选栏容易变空白（苹果的毛病）；这种情况下选字期间页面什么都不画，选完字再出建议。Safari、安卓、电脑照旧边打边出 */
+  const _iosApp=navigator.standalone===true;
+  $("q").addEventListener("input",e=>{clearTimeout(suggT);const v=e.target.value,c=qComp||e.isComposing;if(c&&_iosApp)return;suggT=setTimeout(()=>suggest(v),c?260:120);});
   $("q").addEventListener("focus",e=>{if(e.target.value.trim())suggest(e.target.value);});
   $("q").addEventListener("blur",()=>{clearTimeout(suggT);setTimeout(()=>{if(document.activeElement!==$("q"))suggHide();},180);});
   /* 点页面其他地方、滚动、切走页面，推荐列表都收起 */
