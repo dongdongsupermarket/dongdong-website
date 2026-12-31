@@ -54,9 +54,22 @@ input{width:100%;font:16px inherit;padding:12px;border-radius:12px;border:1px so
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc,onSnapshot,writeBatch,collection,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,onSnapshot,writeBatch,collection,query,orderBy,limit,serverTimestamp,disableNetwork,enableNetwork} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",authDomain:"dongdong-members.firebaseapp.com",projectId:"dongdong-members",storageBucket:"dongdong-members.firebasestorage.app",messagingSenderId:"1039868702927",appId:"1:1039868702927:web:3189b91f51970b30fe87ba"});
 const db=getFirestore(app);
+/* 31/12/2026 店主：粘贴卡链接后卡死。原因：从 Safari 切回 App 后，实时连接常常已经断了却不报错，页面一直等。
+   现在查卡先走普通请求 REST（不靠那条连接、8 秒限时），实时连接只用来自动更新积分；卡的资料存一份在手机里，没信号也能出示条码。 */
+const KEY="AIzaSyB45zajLu67Zy4oOVPvIrraNpxb9Ed-l2E",REST="https://firestore.googleapis.com/v1/projects/dongdong-members/databases/(default)/documents/";
+const fv=v=>!v?null:"stringValue" in v?v.stringValue:"integerValue" in v?+v.integerValue:"doubleValue" in v?v.doubleValue:"timestampValue" in v?v.timestampValue:"booleanValue" in v?v.booleanValue:null;
+const plain=d=>{const o={};for(const k in d.fields||{})o[k]=fv(d.fields[k]);return o};
+const late=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+async function rest(path,ms=8000){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(REST+path+(path.includes("?")?"&":"?")+"key="+KEY,{signal:c.signal,cache:"no-store"});
+  if(r.status===404)return null;if(!r.ok)throw new Error("http "+r.status);return await r.json()}finally{clearTimeout(tm)}}
+/* 找卡：有就给资料，没有给 null，连不上就抛错（这三种要分开告诉客人） */
+async function findCard(t){try{const d=await rest("members/"+t);return d?plain(d):null}catch(e){}
+ const s=await late(getDoc(doc(db,"members",t)),8000);return s.exists()?s.data():null}
+const reconnect=()=>disableNetwork(db).then(()=>enableNetwork(db)).catch(()=>{});
 const $=s=>document.querySelector(s),A=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const notApp=!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&!navigator.standalone;
@@ -64,7 +77,7 @@ const AB="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>AB[x%32]).join("")};
 const normPhone=s=>{let d=String(s).replace(/\D/g,"");if(d.startsWith("44")&&d.length===12)d="0"+d.slice(2);if(d.length===10&&d[0]==="7")d="0"+d;return d};
 const ds=t=>{if(!t)return"";const d=t.toDate?t.toDate():new Date(t);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`};
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 let LANG=get("dd-lang");if(!["zh","en","both"].includes(LANG))LANG=(navigator.languages||[navigator.language||""]).some(l=>/^zh/i.test(l))?"both":"en";
 /* T(中文, English, 两种都显示时的分隔) */
 const T=(z,e,sep="<br>")=>LANG==="zh"?z:LANG==="en"?e:z+sep+e;
@@ -72,7 +85,7 @@ const NOTE={"购物":"Shopping","寄存":"Storage","国际转运":"Forwarding","
 const tn=n=>LANG==="en"?Object.keys(NOTE).reduce((s,k)=>s.split(k).join(NOTE[k]),String(n||"")).replace(/（/g," (").replace(/）/g,")"):String(n||"");
 const lb=()=>{document.documentElement.lang=LANG==="en"?"en":"zh";$("#back").textContent=LANG==="zh"?"‹ 返回東東超市":LANG==="en"?"‹ Back to shop":"‹ 返回東東超市 Back to shop";
  document.querySelectorAll("#lng button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG))};
-document.querySelectorAll("#lng button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;put("dd-lang",LANG);lb();tok?card(false):join()});
+document.querySelectorAll("#lng button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;put("dd-lang",LANG);lb();tok?draw(true):join()});
 let tok=new URLSearchParams(location.search).get("c")||get("dd-member");
 
 function join(msg=""){
@@ -89,29 +102,53 @@ function join(msg=""){
  <p class="rule" style="margin:0 0 8px">${T("在 Safari / 浏览器里办过卡，想放进主屏幕的東東 App：先在浏览器里打开你的卡，点「复制我的卡链接」，再回到这里粘贴。",'Joined in Safari or your browser? Open your card there, tap "Copy my card link", then paste it here.')}</p>
  <input id="rl" placeholder="${T("粘贴卡链接","Paste card link"," ")}" autocomplete="off"><button class="btn" id="rb" type="button" style="margin-top:8px">${T("放进 App","Add card"," ")}</button><div class="msg bad" id="rm"></div></div>
  <p class="foot">東東超市 Dong Dong Supermarket · 29–37 Beast Market, Huddersfield · <a href="/">dongdong.co.uk</a></p>`;
+ let jt=rnd(24),jno="DD"+rnd(8);
  $("#jf").onsubmit=async e=>{e.preventDefault();const name=$("#jn").value.trim(),phone=normPhone($("#jp").value);
   if(phone.length<10){$("#jm").textContent=T("请填正确的手机号","Please check your mobile number"," ");return}
-  $("#jb").disabled=true;$("#jm").textContent="";
-  const t=rnd(24),no="DD"+rnd(8),b=writeBatch(db);
-  b.set(doc(db,"members",t),{no,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:"self"});
-  b.set(doc(db,"phones",phone),{t});
-  try{await b.commit();tok=t;put("dd-member",t);history.replaceState(null,"","?c="+t);card(true)}
-  catch(err){$("#jb").disabled=false;$("#jm").textContent=String(err.code||"").includes("permission")?T("这个手机号已经入会了：如果你在 Safari/浏览器里办过，用下面「已经有卡了？」把卡放进来；否则到收银台找回。",'This number is already a member — use "Already have a card?" below, or ask at the till.'," "):T("网络有问题，请再试一次。","Network error, please try again."," ")}};
- $("#rb").onclick=async()=>{const v=$("#rl").value.trim();let t="";try{t=new URL(v).searchParams.get("c")||""}catch(e){}if(!t){const m=v.match(/[2-9A-HJ-NP-Z]{20,}/);t=m?m[0]:""}
-  if(!t){$("#rm").textContent=T("没认出卡链接，请重新复制。","Link not recognised — please copy it again."," ");return}
-  $("#rb").disabled=true;$("#rm").textContent="";
-  try{const s=await getDoc(doc(db,"members",t));if(!s.exists())throw 0;tok=t;put("dd-member",t);history.replaceState(null,"","?c="+t);card(false)}
-  catch(e){$("#rb").disabled=false;$("#rm").textContent=T("没找到这张卡，请重新复制链接，或到收银台找回。","Card not found — copy the link again or ask at the till."," ")}};
+  $("#jb").disabled=true;$("#jm").className="msg";$("#jm").textContent=T("正在办卡…","Joining…"," ");
+  const b=writeBatch(db);
+  b.set(doc(db,"members",jt),{no:jno,name,phone,points:0,created:serverTimestamp(),last:serverTimestamp(),by:"self"});
+  b.set(doc(db,"phones",phone),{t:jt});
+  const done=m=>{tok=jt;put("dd-member",jt);card(true,m)};
+  try{await late(b.commit(),12000);done({no:jno,name,phone,points:0})}
+  catch(err){let m=null;try{m=await findCard(jt)}catch(x){} /* 没收到回音，但其实已经办成了 */
+   if(m&&m.phone===phone)return done(m);
+   reconnect();$("#jb").disabled=false;$("#jm").className="msg bad";
+   $("#jm").textContent=String(err.code||"").includes("permission")?T("这个手机号已经入会了：如果你在 Safari/浏览器里办过，用下面「已经有卡了？」把卡放进来；否则到收银台找回。",'This number is already a member — use "Already have a card?" below, or ask at the till.'," "):T("网络有问题，请再点一次「入会」。","Network problem — please tap Join again."," ")}};
+ const add=async()=>{if($("#rb").disabled)return;const v=$("#rl").value.trim();let t="";try{t=new URL(v).searchParams.get("c")||""}catch(e){}if(!t){const m=v.match(/[2-9A-HJ-NP-Z]{20,}/);t=m?m[0]:""}
+  const say=(x,bad)=>{$("#rm").className=bad?"msg bad":"msg";$("#rm").textContent=x};
+  if(!t){say(T("没认出卡链接，请重新复制。","Link not recognised — please copy it again."," "),1);return}
+  $("#rb").disabled=true;say(T("正在找你的卡…","Finding your card…"," "));
+  let m;try{m=await findCard(t)}catch(e){reconnect();$("#rb").disabled=false;say(T("网络有问题，没连上。请再点一次「放进 App」。","Network problem — please tap Add card again."," "),1);return}
+  if(!m){$("#rb").disabled=false;say(T("没找到这张卡，请重新复制链接，或到收银台找回。","Card not found — copy the link again or ask at the till."," "),1);return}
+  tok=t;put("dd-member",t);card(false,m)};
+ $("#rb").onclick=add;$("#rl").addEventListener("paste",()=>setTimeout(add,50)); /* 粘贴完自动开始，不用再点 */
 }
 
-let unsub=[];
-function card(fresh){
+let unsub=[],M=null,FRESH=false,SEEN="",SNAP=0;
+const saved=()=>{try{const o=JSON.parse(get("dd-member-card")||"null");return o&&o.t===tok?o:null}catch(e){return null}};
+const gone=()=>{del("dd-member");del("dd-member-card");tok=null;M=null;unsub.forEach(f=>f());unsub=[];try{history.replaceState(null,"","member.html")}catch(e){}
+ join(T("没找到这张卡，请重新入会或到收银台找回。","Card not found — join again or ask at the till."," "))};
+const got=m=>{M={no:m.no||"",name:m.name||"",points:m.points||0};put("dd-member-no",M.no);put("dd-member-card",JSON.stringify({t:tok,...M}));draw()};
+/* 普通请求再查一次最新积分（切回 App、实时连接没反应时靠它） */
+async function refresh(){const t=tok,n=SNAP;if(!t)return;
+ try{const d=await rest("members/"+t);if(t!==tok||n!==SNAP)return;if(!d)return gone();got(plain(d))}catch(e){}
+ try{const r=await rest("members/"+t+"/tx?pageSize=15&orderBy=at%20desc");if(t!==tok||n!==SNAP||!r)return;H=(r.documents||[]).map(plain);drawHist()}catch(e){}}
+function card(fresh,m0){
+ FRESH=fresh;SEEN="";H=[];
  try{if(tok&&new URLSearchParams(location.search).get("c")!==tok)history.replaceState(null,"","?c="+tok)}catch(e){}
  unsub.forEach(f=>f());unsub=[];
- if(!location.search.includes("c="))history.replaceState(null,"","?c="+tok);
- unsub.push(onSnapshot(doc(db,"members",tok),s=>{
-  if(!s.exists()){try{localStorage.removeItem("dd-member")}catch(e){};join(T("没找到这张卡，请重新入会或到收银台找回。","Card not found — join again or ask at the till."," "));return}
-  const m=s.data(),p=m.points||0,r=p%100,can=Math.floor(p/100);put("dd-member-no",m.no||"");
+ M=m0||saved();
+ if(M)got(M);else A.innerHTML=`<p class="load">${T("正在打开你的卡…","Opening your card…"," ")}</p>`;
+ unsub.push(onSnapshot(doc(db,"members",tok),s=>{if(s.metadata.fromCache)return; /* 断线时给的是空的旧资料，不能当成「没这张卡」 */SNAP++;if(!s.exists())return gone();got(s.data())},()=>{}));
+ unsub.push(onSnapshot(query(collection(db,"members",tok,"tx"),orderBy("at","desc"),limit(15)),s=>{H=s.docs.map(d=>d.data());drawHist()},()=>{}));
+ refresh();
+ const t=tok;setTimeout(()=>{if(t===tok&&!M){A.innerHTML=`<p class="load">${T("网络有问题，没连上。","Network problem — couldn't connect."," ")}</p><button class="btn" id="again" type="button">${T("再试一次","Try again"," ")}</button>`;
+  $("#again").onclick=()=>{reconnect();card(FRESH)}}},12000);
+}
+function draw(force){
+ if(!M||!tok)return;const m=M,p=m.points||0,r=p%100,can=Math.floor(p/100),fresh=FRESH;
+ const k=[tok,m.no,m.name,p,LANG,fresh].join("|");if(k===SEEN&&!force)return;SEEN=k;
   A.innerHTML=`<div class="hd"><div class="brand"><div class="logo">東</div><div><b>${T("東東超市 积分卡","Dong Dong Rewards Card"," ")}</b><small>${LANG==="en"?"東東超市 · HUDDERSFIELD":"DONG DONG REWARDS CARD"}</small></div></div>
   <div class="who"><b>${esc(m.name)}</b><span>${esc(m.no)}</span></div><div class="bc"><svg id="bcs"></svg><div class="qr" id="qrs"></div><p>${esc(m.no)}</p></div></div>
   <div class="box"><div class="bal">${p}<small>${T("分","points"," ")}</small></div>
@@ -128,13 +165,14 @@ function card(fresh){
    if(!ok){const i=document.createElement("input");i.value=u;document.body.appendChild(i);i.select();try{ok=document.execCommand("copy")}catch(e){}i.remove()}
    $("#cpm").textContent=ok?T("已复制 ✓ 打开主屏幕上的東東 App → ⭐ 积分卡 →「已经有卡了？」→ 粘贴。","Copied ✓ Open the Dong Dong app → Rewards Card → Already have a card? → paste."," "):u};
   drawHist();
- },()=>{A.innerHTML=`<p class="load">${T("网络有问题，请刷新。","Network error — please refresh."," ")}</p>`}));
- unsub.push(onSnapshot(query(collection(db,"members",tok,"tx"),orderBy("at","desc"),limit(15)),s=>{H=s.docs.map(d=>d.data());drawHist()},()=>{}));
 }
 let H=[];
 function drawHist(){const el=$("#hist");if(!el||!H.length)return;
  el.innerHTML=H.map(x=>{const plus=x.pts>0;return `<div><span>${ds(x.at)}<br><small style="color:var(--mute)">${esc(tn(x.note))}</small></span><span class="p ${plus?"plus":"minus"}">${plus?"+":""}${x.pts} ${T("分","pts"," ")}</span></div>`}).join("")}
 
+/* 切回 App / 重新亮屏：把实时连接重连一下，再用普通请求查一次最新积分 */
+let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}if(Date.now()-hid>3000)reconnect();if(tok)refresh()});
+addEventListener("pageshow",e=>{if(e.persisted){reconnect();if(tok)refresh()}});addEventListener("online",()=>{reconnect();if(tok)refresh()});
 lb();tok?card(false):join();
 </script>
 <script>document.getElementById("back").onclick=function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}};</script>
