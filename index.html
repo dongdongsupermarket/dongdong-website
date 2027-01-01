@@ -41,7 +41,11 @@ html.nd .sign .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-t
 .pv-basket b{background:var(--soft);border-radius:999px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;font-weight:500}
 html.nd .search{grid-area:search;max-width:none;flex:none;display:block}
 html.nd .search input{padding:13px 16px;border-radius:12px;background:#f4f2ea;border:1px solid var(--line);font-size:16px}
-html.nd .pv-tabs .search{display:block;margin:10px 0 2px}
+html.nd .pv-tabs .search{display:block;margin:0;flex:1 1 auto;min-width:0;position:static}
+html.nd .pv-srow{display:flex;gap:8px;align-items:stretch;margin:10px 0 2px;position:relative}
+html.nd .pv-card{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--gold);border-radius:12px;background:var(--surface);color:var(--green);font-weight:700;font-size:14px;line-height:1.15;text-decoration:none;white-space:nowrap}
+html.nd .pv-card .st{font-size:17px}html.nd .pv-card .tx{display:flex;flex-direction:column}
+html[data-lang="both"].nd .pv-card .le{font-size:11px;font-weight:500;opacity:.8}
 html.nd .pv-tabs .search input{padding:10px 14px;font-size:16px}
 html.nd .pv-recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:13px}
 html.nd .pv-recent[hidden]{display:none}
@@ -49,7 +53,7 @@ html.nd .pv-recent .rl{color:var(--muted);margin-right:2px}
 html.nd .pv-recent .rq{border:1px solid var(--line);background:var(--surface,#fff);border-radius:99px;padding:4px 11px;font:inherit;color:var(--ink,inherit);cursor:pointer}
 html.nd .pv-recent .rq:hover{border-color:var(--green)}
 html.nd .pv-recent .rx{border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:4px}
-html.nd .pv-tabs.fix .search{margin-top:8px}
+html.nd .pv-tabs.fix .pv-srow{margin-top:8px}
 @media (min-width:900px){html.nd .pv-tabs .search{max-width:none}html.nd .pv-tabs .sugg{right:auto;width:min(760px,100%)}}
 /* 21/12 店主：大屏电脑顶部（标志、搜索、分类）铺满全屏；要恢复就删下面这一行 */
 @media (min-width:1560px){html.nd .sign .wrap,html.nd header .wrap,html.nd .wrap.pv-info,html.nd .pv-tabs>.wrap{max-width:none;padding-inline:40px}}
@@ -5452,7 +5456,10 @@ if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentL
    nav.addEventListener("click",e=>{if(e.target.closest("a"))menu(false)});
    document.addEventListener("click",e=>{if(!header.contains(e.target)){menu(false);lang(false)}});
    document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);lang(false)}});}
-  const tabs=document.createElement("div");tabs.className="pv-tabs";tabs.innerHTML='<div class="wrap"></div>';tabs.firstChild.appendChild(document.querySelector("label.search"));tabs.firstChild.appendChild(document.getElementById("zones"));header.after(tabs);
+  const tabs=document.createElement("div");tabs.className="pv-tabs";tabs.innerHTML='<div class="wrap"></div>';/* 01/01/2027 店主：客人到店结账要出示积分卡，原来要翻到页面最底下才找到。搜索框右边加一个固定的「⭐ 积分卡」，往下翻也一直在 */
+  const srow=document.createElement("div");srow.className="pv-srow";srow.appendChild(document.querySelector("label.search"));
+  const mc=document.createElement("a");mc.className="pv-card";mc.href="member.html";mc.setAttribute("aria-label","会员积分卡 Rewards Card");mc.innerHTML='<span class="st" aria-hidden="true">⭐</span><span class="tx"><span class="lz">积分卡</span><span class="le">Card</span></span>';srow.appendChild(mc);
+  tabs.firstChild.appendChild(srow);tabs.firstChild.appendChild(document.getElementById("zones"));header.after(tabs);
   /* 分区栏两边的箭头：还能往左/往右滑的时候才出现 */
   {const zs=document.getElementById("zones"),zw=document.createElement("div");zw.className="pv-zw";zs.before(zw);zw.appendChild(zs);
    const mk=(c,t,lab)=>{const b=document.createElement("button");b.type="button";b.className="pv-za "+c;b.setAttribute("aria-label",lab);b.innerHTML="<span>"+t+"</span>";b.hidden=true;zw.appendChild(b);return b};
@@ -5503,7 +5510,7 @@ if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentL
      const fix=()=>{pin();const d=g.getBoundingClientRect().top-tabs.offsetHeight-10;if(Math.abs(d)>3)window.scrollBy(0,d);if(++n<8)setTimeout(fix,60)};fix()}))};
    /* 最近搜索：只存在客人自己的手机/电脑上 */
    const RK="dd-recent-q";let RQ=[];try{RQ=JSON.parse(localStorage.getItem(RK)||"[]")||[]}catch(e){RQ=[]}
-   const rbox=document.createElement("div");rbox.className="pv-recent";rbox.hidden=true;qi.closest("label").after(rbox);
+   const rbox=document.createElement("div");rbox.className="pv-recent";rbox.hidden=true;(qi.closest(".pv-srow")||qi.closest("label")).after(rbox);
    const saveRQ=()=>{try{localStorage.setItem(RK,JSON.stringify(RQ))}catch(e){}};
    const GCQ=new Set();const gcq=(v,hit)=>{const k=(hit?"s:":"m:")+v.toLowerCase();if(GCQ.has(k))return;GCQ.add(k);try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:(hit?"搜索/":"搜不到/")+v.toLowerCase(),title:v,event:true})}catch(e){}};
    let svT=null;const remember=()=>{clearTimeout(svT);svT=setTimeout(()=>{const v=qi.value.trim();if(v.length<1)return;const hit=!!document.querySelector("#grid .card")&&(window.__fullHits===undefined||window.__fullHits>0);if(v.length>=2)gcq(v,hit);if(!hit)return;RQ=[v,...RQ.filter(x=>x!==v)].slice(0,8);saveRQ()},1500)};
