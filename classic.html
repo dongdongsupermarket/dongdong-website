@@ -665,7 +665,7 @@ button.wa{width:100%;border:0;cursor:pointer;font-family:inherit}
 <section class="hero">
   <div class="wrap">
     <div class="hero-text">
-      <span class="open-now"><span class="dot" id="dot"></span><span id="openText"><span class="lz">营业中</span> <span class="le">Open now</span></span></span>
+      <span class="open-now"><span class="dot" id="dot"></span><span id="openText"><span class="lz">营业时间</span> <span class="le">Opening hours</span></span></span>
       <h1><span class="lz">高品质亚洲食品</span><span class="leo">Quality Asian Food</span></h1>
       <div class="sub lb">Quality Asian Food</div>
       <p><span class="lz">包子馒头、水饺、春卷、汤圆等各类速冻食品，以及新鲜蔬果、米面和调味料。</span><span class="le blk lbo">Frozen buns, dumplings, spring rolls and rice balls, plus fresh produce, rice, noodles and sauces.</span></p>
@@ -4989,8 +4989,9 @@ applyLang();
 render();renderCart();renderPromoBar();setInterval(renderPromoBar,60000);renderPromo();startAuto();renderDeals();startDeals();startArr();
 const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/London"}));
 const d=now.getDay(),h=now.getHours()+now.getMinutes()/60;
-$("hours").innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr class="${i===d?"today":""}"><td>${B(DAYS[i][0],DAYS[i][1],"en")}</td><td>${HOURS[i]?fmt(HOURS[i][0])+" – "+fmt(HOURS[i][1]):B("休息","Closed")}</td></tr>`).join("");
 const _hk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+/* 今天有特别营业时间时，表里今天那一行也显示特别时间（小德子 01/01/2027） */
+$("hours").innerHTML=[1,2,3,4,5,6,0].map(i=>{const hh=(i===d&&(_hk in SPECIAL_HOURS))?SPECIAL_HOURS[_hk]:HOURS[i];return `<tr class="${i===d?"today":""}"><td>${B(DAYS[i][0],DAYS[i][1],"en")}</td><td>${hh?fmt(hh[0])+" – "+fmt(hh[1]):B("休息","Closed")}</td></tr>`}).join("");
 const t=(_hk in SPECIAL_HOURS)?SPECIAL_HOURS[_hk]:HOURS[d],open=t&&h>=t[0]&&h<t[1];
 if(now<=HOLI_END){const _n=`<div class="holinote" style="font-size:14px;line-height:1.5;background:#fff4d6;border:1px solid #e8c45a;border-radius:8px;padding:10px 12px;margin:10px 0;color:#5a4300"><b>🎉</b> ${B(HOLI_NOTE[0],HOLI_NOTE[1],"blk")}</div>`;
   {const _h=document.querySelector(".pv-hero")||document.querySelector("section.hero");const _w=_n.replace("holinote","holinote holitop");_h?_h.insertAdjacentHTML("afterend",_w):$("products").insertAdjacentHTML("afterbegin",_n);}$("hours").insertAdjacentHTML("afterend",_n);$("pickupNote").insertAdjacentHTML("afterend",_n);}
