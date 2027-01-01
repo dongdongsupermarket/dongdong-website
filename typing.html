@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>打字测试 · 東東超市</title>
+<style>
+:root{--green:#1f5d3a;--gold:#c9a24a;--ink:#1d2a22;--muted:#6b756e;--line:#dcd9cd;--bg:#faf8f1;--red:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:16px 16px 60px}
+main{max-width:620px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 2px;color:var(--green)}
+h2{font-size:18px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--muted);font-size:14.5px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+textarea,input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+.st{margin-top:8px;padding:9px 11px;border-radius:10px;background:#f1efe6;font-weight:600}
+.st.ok{background:#e4f1e8;color:var(--green)}.st.bad{background:#fbe9e7;color:var(--red)}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;padding:11px 14px;cursor:pointer}
+button.red{background:var(--red);border-color:var(--red)}
+button.line{background:#fff;color:var(--green)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.env{font-size:14.5px;color:var(--muted);word-break:break-all}
+.log{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+#out{width:100%;min-height:120px;font:12px/1.5 ui-monospace,Menlo,monospace;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>打字测试</h1>
+<p class="sub">给店里同事用：查「拼音打着打着就不出候选字」是手机的问题，还是我们页面的问题。大约 2 分钟。请用手机自带的<b>拼音键盘</b>来做。</p>
+
+<section>
+<h2>这台手机</h2>
+<p class="env" id="env"></p>
+</section>
+
+<section>
+<h2>第一步 · 普通输入框</h2>
+<p>在下面的框里用拼音打 <b>6 个词</b>，每个词都要选字。比如：售罄、冬瓜、老干妈、到货、饺子、谢谢。</p>
+<p class="sub">这个框页面完全不去碰它。如果在这里也是打到第三次左右就不出候选字，问题就在手机本身。</p>
+<textarea id="a" placeholder="在这里打字"></textarea>
+<div class="st" id="sa">还没开始</div>
+</section>
+
+<section>
+<h2>第二步 · 故意重现一次（可以不做）</h2>
+<p>① 在下面的框里打拼音 <b>shou</b>，<b>先不要选字</b>。<br>② 直接点红色按钮。<br>③ 再在这个框里用拼音打一个词，看还出不出候选字，然后点下面对应的按钮。</p>
+<p class="sub">红色按钮做的事，就是以前协作台、价签站、官网会做的事：字还没选完，页面就把输入框清空。做完这一步，这个页面的输入法可能会坏，把页面关掉重开就好。</p>
+<input type="text" id="b" placeholder="在这里打 shou，不要选字" autocomplete="off">
+<div class="row"><button type="button" class="red" id="bad">字没选完就清空</button></div>
+<div class="st" id="sb">还没做</div>
+<div class="row"><button type="button" class="line" id="by">还能出候选字</button><button type="button" class="line" id="bn">只出字母 / 打不出字了</button></div>
+</section>
+
+<section>
+<h2>第三步 · 把结果发给 Claude</h2>
+<p>点下面的按钮复制结果，粘贴到协作台的留言里；或者直接把这一页截图发到协作台。</p>
+<div class="row"><button type="button" id="copy">复制结果</button></div>
+<textarea id="out" readonly></textarea>
+<div id="logs"></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var ua=navigator.userAgent,app=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+var ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var ver=(ua.match(/OS (\d+[_\d]*) like Mac/)||[])[1],saf=(ua.match(/Version\/([\d.]+)/)||[])[1];
+$("env").textContent=(ios?"苹果手机 / 平板":"不是苹果手机")+" · 打开方式："+(app?"桌面图标（App）":"浏览器")+(ver?" · 系统标记 "+ver.replace(/_/g,"."):"")+(saf?" · Safari "+saf:"");
+
+/* 每个框各记各的：选字成功几次、有没有「只出字母」 */
+function watch(el,on){
+  var s={ok:0,raw:0,lostAt:0,comp:false,trail:[]},t0=Date.now();
+  function log(k){s.trail.push((Math.round((Date.now()-t0)/100)/10)+k);if(s.trail.length>60)s.trail.shift()}
+  el.addEventListener("compositionstart",function(){s.comp=true;s.raw=0;log("cs");on(s)});
+  el.addEventListener("compositionend",function(e){s.comp=false;if(/[\u3400-\u9fff]/.test(e.data||""))s.ok++;log("ce");on(s)});
+  el.addEventListener("input",function(e){
+    if(e.isComposing||s.comp)return;var d=e.data||"";
+    if(e.inputType==="insertText"&&/^[a-z]$/i.test(d)){s.raw++;log("r");if(s.raw===4&&!s.lostAt)s.lostAt=s.ok+1}
+    else if(/[\u3400-\u9fff]/.test(d)){s.ok++;s.raw=0;log("zh")}   /* 第三方输入法：直接上字，没有选字过程 */
+    else{log(e.inputType==="deleteContentBackward"?"d":"i")}
+    on(s)});
+  el.addEventListener("focus",function(){log("in")});el.addEventListener("blur",function(){log("out")});
+  return s}
+
+var A=watch($("a"),function(s){var e=$("sa");
+  if(s.lostAt){e.className="st bad";e.textContent="⚠ 第 "+s.lostAt+" 次只出字母、没出候选字（之前成功 "+s.ok+" 次）"}
+  else if(s.ok>=6){e.className="st ok";e.textContent="✓ 已经成功选字 "+s.ok+" 次，这个普通输入框没问题"}
+  else{e.className="st";e.textContent="已成功选字 "+s.ok+" 次"+(s.comp?"（正在选字…）":"")+"，打满 6 次"}
+  out()});
+
+var armed=false,res2="没做";
+var Bs=watch($("b"),function(s){
+  if(!armed)return;
+  if(s.ok>=1){res2="没重现：清空以后还能选字";$("sb").className="st ok";$("sb").textContent="✓ 还能选字。这台手机这样做不会坏。"}
+  else if(s.raw>=4){res2="重现了：清空以后只出字母";$("sb").className="st bad";$("sb").textContent="⚠ 重现了：只出字母、不出候选字。把这个页面关掉重开就恢复。"}
+  out()});
+$("bad").addEventListener("mousedown",function(e){e.preventDefault()});
+$("bad").addEventListener("click",function(){
+  var b=$("b");
+  if(!Bs.comp){$("sb").className="st";$("sb").textContent="先在上面的框里打 shou，不要选字，再点红色按钮。";return}
+  b.value="";armed=true;Bs.ok=0;Bs.raw=0;res2="已清空，还没打第二次";
+  $("sb").className="st";$("sb").textContent="已经在选字中途清空了。现在再用拼音打一个词，看看出不出候选字。";out()});
+$("by").addEventListener("click",function(){res2=(armed?"":"（没点红色按钮）")+"人工回答：还能出候选字";$("sb").className="st ok";$("sb").textContent="记下了：还能出候选字。";out()});
+$("bn").addEventListener("click",function(){res2=(armed?"":"（没点红色按钮）")+"人工回答：只出字母 / 打不出字";$("sb").className="st bad";$("sb").textContent="记下了：只出字母 / 打不出字。把这个页面关掉重开就恢复。";out()});
+
+/* 官网自己记下的「输入法出问题」记录（只记动作，不记打的内容） */
+var L=[];try{L=JSON.parse(localStorage.getItem("dd-ime-log")||"[]")||[]}catch(e){}
+function two(n){return n<10?"0"+n:""+n}
+function when(ts){var d=new Date(ts);return two(d.getDate())+"/"+two(d.getMonth()+1)+" "+two(d.getHours())+":"+two(d.getMinutes())}
+(function(){var box=$("logs");if(!L.length){box.innerHTML='<p class="sub">官网这边还没有记到「只出字母」的情况。</p>';return}
+  var h='<p class="sub">官网记到的 '+L.length+' 次：</p>';L.forEach(function(x){h+='<div class="log">'+when(x.ts)+" · "+(x.app?"桌面图标":"浏览器")+" · 之前选字成功 "+x.ok+" 次 · "+x.why+"<br>"+String(x.trail||"").replace(/[<>&]/g,"")+"</div>"});box.innerHTML=h})();
+
+function out(){
+  var t=["打字测试 "+when(Date.now()),(ios?"苹果":"非苹果")+" · "+(app?"桌面图标":"浏览器")+(ver?" · 系统标记 "+ver:"")+(saf?" · Safari "+saf:""),"UA: "+ua,
+    "第一步：成功 "+A.ok+" 次"+(A.lostAt?"，第 "+A.lostAt+" 次只出字母":"，没出现只出字母"),"  "+A.trail.join(" "),
+    "第二步："+res2,"  "+Bs.trail.join(" "),"官网记录 "+L.length+" 条"];
+  L.forEach(function(x){t.push("  "+when(x.ts)+" "+(x.app?"app":"web")+" ok="+x.ok+" "+x.why+" | "+x.trail)});
+  $("out").value=t.join("\n")}
+out();
+$("copy").addEventListener("click",function(){var b=$("copy"),t=$("out").value;
+  function done(ok){b.textContent=ok?"已复制，去协作台粘贴":"没复制成功：请长按下面的文字全选复制，或直接截图"}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)});
+  else{try{$("out").select();done(document.execCommand("copy"))}catch(e){done(false)}}});
+})();
+</script>
+</body>
+</html>
