@@ -548,6 +548,7 @@ html .pit.dcard .pp.dpp{margin-top:auto}
 .dcard .dmeta s{color:var(--muted)}
 .dcard .dsave{color:#b02824;font-weight:700}
 .dcard .dbbd{padding-bottom:8px;color:#8a5a00;font-weight:600}
+.dcard .dmix{display:block;padding:2px 8px 0;font-size:12px;text-align:left;color:#b3261e;font-weight:600;line-height:1.3}
 /* 价格对齐：没有保质期那一行的，底下留同样的空，所有价格在同一条线上 */
 .dcard .dwasline:last-child{padding-bottom:35px!important}
 html .pit.dcard .pp.dpp:last-child{margin-bottom:50px}
@@ -2845,8 +2846,9 @@ function dealText(d){
   if(d.type==="spend")return [`网上满 £${d.min} 每瓶 ${money(d.price)}（每单限 ${d.max} 瓶）`,`${money(d.price)} each when you spend £${d.min}+ online (max ${d.max} per order)`];
   if(d.type==="pct"){const r=100-d.off,zk=r%10===0?r/10:r;return d.group?[`任选 ${d.min} 件 ${zk} 折`,`${d.off}% off any ${d.min}+`]:[`买 ${d.min} 件以上 ${zk} 折`,`Buy ${d.min}+ save ${d.off}%`];}
   return ["",""];}
+const mixT=p=>{if(!hasDeal(p)||!p.deal.group||p.deal.type==="spend")return null;const o=PRODUCTS.filter(x=>x!==p&&hasDeal(x)&&x.deal.group===p.deal.group&&!isOOS(x));if(!o.length)return null;return o.length<=2?[`可跟${o.map(x=>x.zh).join("、")}混搭`,`Mix with ${o.map(x=>x.en).join(" or ")}`]:["同类可混搭","Mix & match"]};
 function dealLine(p){if(!hasDeal(p))return "";const [z,e]=dealText(p.deal);
-  return `<div class="dealline">${B(z,e)}${p.deal.group?`<span class="mix">${B("同类可混搭","Mix & match")}</span>`:""}${p.web?`<span class="mix">${B("只限网上下单","Online orders only")}</span>`:""}${p.deal.type==="bxgy"?`<span class="mix">${B(`放 ${p.deal.buy+p.deal.free} 件进购物车，自动减 ${p.deal.free} 件的钱`,`Add ${p.deal.buy+p.deal.free} to your basket, ${p.deal.free} free`)}</span>`:""}</div>`;}
+  return `<div class="dealline">${B(z,e)}${mixT(p)?`<span class="mix">${B(mixT(p)[0],mixT(p)[1])}</span>`:p.deal.group&&p.deal.type==="spend"?`<span class="mix">${B("同类可混搭","Mix & match")}</span>`:""}${p.web?`<span class="mix">${B("只限网上下单","Online orders only")}</span>`:""}${p.deal.type==="bxgy"?`<span class="mix">${B(`放 ${p.deal.buy+p.deal.free} 件进购物车，自动减 ${p.deal.free} 件的钱`,`Add ${p.deal.buy+p.deal.free} to your basket, ${p.deal.free} free`)}</span>`:""}</div>`;}
 //  {"type":"pct","min":3,"off":5}  → 任选 3 件 95 折（off=打掉的百分比）
 // 算优惠：同组（或同一商品）的件数按价格从高到低排，再按规则扣减
 function dealSavings(it){const G={};
@@ -3399,8 +3401,9 @@ function renderWeb(){renderArr();const L=SHOW_WEB?PRODUCTS.filter(p=>p.web&&p.c!
   $("wstrip").innerHTML=L.map(p=>{const h=miniCard(p);return p.until?h.replace('</span><span class="pp',`<span class="wend">${B(`${wd(p.until)} ${p.until.slice(0,5)} 结束`,`Ends ${p.until.slice(0,5)}`)}</span></span><span class="pp`):h;}).join("");}
 // 首页特价那一排：暂时关掉（改成 true 就重新显示）
 const SHOW_DEALS=true; /* 特价少于 3 样时自动不显示 */
+/* 01/01/2027 店主：有「2 件 £6」这类优惠的，角标先写优惠，不写 Save x%；同组能混搭的写明跟哪款混搭（mixT） */
 function dealCard(p){const i=PRODUCTS.indexOf(p),c=CATS.find(x=>x.id===p.c)||{};const sv=onSale(p)?p.was-p.price:0;
-  return `<div class="pit dcard"><button type="button" class="dz" data-zoom="${i}" aria-label="${p.zh} ${p.en}"><span class="pimg">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:`<span class="glyph">${c.g||"食"}</span>`}${onSale(p)?`<span class="pctbadge">Save ${pct(p)}%</span>`:isDrop(p)?`<span class="pctbadge dropbadge">${B("降价","Price Drop")}</span>`:hasDeal(p)?`<span class="pctbadge">${B(dealShort(p.deal)[0],dealShort(p.deal)[1])}</span>`:""}${isSaleNew(p)?`<span class="pctbadge newmini salenew">${B("新优惠","NEW")}</span>`:""}</span><span class="pn"><span class="lz pnz">${p.zh}</span><span class="lb"> </span><span class="le pne">${p.en}</span>${spX(p)?" "+sp(p.spec):""}</span>${p.web?`<span class="dweb">${`<span class="lz">网上特价</span><span class="lb"><br></span><span class="le">Online deal</span>`}</span>`:""}<span class="pp dpp">${money(p.price)}${p.kg?"<small>/kg</small>":""}</span>${onSale(p)?`<span class="dmeta dwasline">${B("原价","Was")} <s>${money(p.was)}</s></span>`:""}${p.bbd?`<span class="dmeta dbbd">BBD ${p.bbd}</span>`:""}</button><div class="dact" data-dact="${i}">${ctrl(i,"add")}</div></div>`;}
+  return `<div class="pit dcard"><button type="button" class="dz" data-zoom="${i}" aria-label="${p.zh} ${p.en}"><span class="pimg">${p.img?`<img src="${src(p.img)}" alt="" loading="lazy">`:`<span class="glyph">${c.g||"食"}</span>`}${hasDeal(p)?`<span class="pctbadge">${B(dealShort(p.deal)[0],dealShort(p.deal)[1])}</span>`:onSale(p)?`<span class="pctbadge">Save ${pct(p)}%</span>`:isDrop(p)?`<span class="pctbadge dropbadge">${B("降价","Price Drop")}</span>`:""}${isSaleNew(p)?`<span class="pctbadge newmini salenew">${B("新优惠","NEW")}</span>`:""}</span><span class="pn"><span class="lz pnz">${p.zh}</span><span class="lb"> </span><span class="le pne">${p.en}</span>${spX(p)?" "+sp(p.spec):""}</span>${p.web?`<span class="dweb">${`<span class="lz">网上特价</span><span class="lb"><br></span><span class="le">Online deal</span>`}</span>`:""}${mixT(p)?`<span class="dmix">${B(mixT(p)[0],mixT(p)[1])}</span>`:""}<span class="pp dpp">${money(p.price)}${p.kg?"<small>/kg</small>":""}</span>${onSale(p)?`<span class="dmeta dwasline">${B("原价","Was")} <s>${money(p.was)}</s></span>`:""}${p.bbd?`<span class="dmeta dbbd">BBD ${p.bbd}</span>`:""}</button><div class="dact" data-dact="${i}">${ctrl(i,"add")}</div></div>`;}
 /* 22/12 特价栏直接加购：数量变了只更新按钮，不动滚动位置 */
 function syncDeals(){document.querySelectorAll("[data-dact]").forEach(e=>{const h=ctrl(+e.dataset.dact,"add");if(e._h!==h){e._h=h;e.innerHTML=h}})}
 function renderDeals(){renderWeb();let L=SHOW_DEALS?PRODUCTS.filter(hasPromo).filter(p=>!isOOS(p)&&!(p.web&&p.c==="bundle")&&!p.nostrip):[]; /* nostrip：特价但不进首页滚动栏，只在「特价」分类里 */L.sort(byNewest);if(L.length<3)L=[];
