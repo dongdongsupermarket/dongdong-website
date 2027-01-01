@@ -3469,18 +3469,32 @@ function imeSafe(box,fn){const a=document.activeElement,hot=IOS&&a&&/^(INPUT|TEX
 const qxUp=()=>{const x=$("qx");if(x)x.hidden=!$("q").value};
 function qSet(v,then){const i=$("q");qHold=true;imeSafe(i,()=>{clearTimeout(qT);clearTimeout(suggT);i.value=v;qHold=false;qxUp();if(then)then()})}
 window.ddQSet=qSet;
-/* 输入法自检：只记动作（选字开始 / 结束、进出输入框），不记打的内容。本来能选字、后来只出字母 → 在这台手机里记一条（dd-ime-log），typing.html 上能看到 */
-const imeT0=Date.now(),imeTrail=[];let imeOK=0,imeRaw=0,imeDel=0,imeSent=0,imeLost=false;
-function imeLog(k){imeTrail.push((Math.round((Date.now()-imeT0)/100)/10)+k);if(imeTrail.length>70)imeTrail.shift()}
-function imeReport(why){if(imeSent>=3)return;imeSent++;try{const L=JSON.parse(localStorage.getItem("dd-ime-log")||"[]");L.push({ts:Date.now(),why,page:"site",app:navigator.standalone===true,ok:imeOK,trail:imeTrail.join(" ")});localStorage.setItem("dd-ime-log",JSON.stringify(L.slice(-5)))}catch(e){}}
-document.addEventListener("compositionstart",e=>{imeEl=e.target;imeRaw=0;imeLog("cs")},true);
-document.addEventListener("compositionend",()=>{imeEl=null;imeOK++;imeLog("ce")},true);
-document.addEventListener("focusin",e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))imeLog("in:"+e.target.id)},true);
+/* 输入法自检 v2：只记动作，不记打的内容。ceZ=选到了中文，ceL4=4 个字母直接上屏（多半是候选字那一条没出来），ce0=打了又全删掉；斜杠后面是这次最多打了几个字母。
+   hide*=离开页面时光标还在输入框里。出现「字母上屏后马上删掉」→ 记一条 blank?。 */
+const imeT0=Date.now(),imeTrail=[];let imeOK=0,imeBad=0,imeRaw=0,imeDel=0,imeSent=0,imeLost=false,imeLen=0,imeMax=0,imeLT=0,imeLD=0,imeBlank=0,imeNil=0,imeMark=0;
+function imeLog(k){imeTrail.push((Math.round((Date.now()-imeT0)/100)/10)+k);if(imeTrail.length>90)imeTrail.shift()}
+function imeReport(why){if(imeSent>=6)return;imeSent++;imeMark=imeOK+imeBad;try{const L=JSON.parse(localStorage.getItem("dd-ime-log")||"[]");L.push({ts:Date.now(),v:2,why,page:"site",app:navigator.standalone===true,ok:imeOK,bad:imeBad,trail:imeTrail.join(" ")});localStorage.setItem("dd-ime-log",JSON.stringify(L.slice(-8)))}catch(e){}}
+function imeBlankHit(){if(imeBlank>=3)return;imeBlank++;imeReport("blank?");}
+document.addEventListener("compositionstart",e=>{imeEl=e.target;imeRaw=0;imeMax=0;imeLen=(e.target.value||"").length;imeLog("cs")},true);
+document.addEventListener("compositionupdate",e=>{const n=(e.data||"").length;if(n>imeMax)imeMax=n},true);
+document.addEventListener("compositionend",e=>{let d=e.data;imeEl=null;
+  if(!d){const v=e.target.value||"",n=v.length-imeLen;d=n>0?v.slice(-n):""}
+  const k=!d?"0":/[\u3400-\u9fff]/.test(d)?"Z":/^[a-z' ]+$/i.test(d)?"L":"O";
+  imeLog("ce"+k+(k==="0"?"":d.length)+"/"+imeMax);
+  if(k==="Z"){imeOK++;imeLT=0;imeNil=0;if(imeOK===1)setTimeout(()=>imeReport("env"),3000)}
+  else if(k==="L"&&d.length>1){imeBad++;imeLT=Date.now();imeLD=0}
+  else if(k==="0"&&imeMax>1&&IOS){if(++imeNil===2){imeBad++;imeBlankHit()}}},true);
+document.addEventListener("focusin",e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))imeLog("in:"+(e.target.id))},true);
 document.addEventListener("focusout",e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))imeLog("out")},true);
-document.addEventListener("visibilitychange",()=>imeLog(document.hidden?"hide":"show"));
+/* 离开页面（切到别的 App、锁屏）时，苹果手机上先把键盘收起来：带着打开的键盘离开，回来后候选字那一条可能就不见了 */
+function imeLeave(){const a=document.activeElement,f=!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|file|button|submit)$/.test(a.type);
+  imeLog(f?"hide*":"hide");if(imeOK+imeBad-imeMark>=3)imeReport("sess");if(f&&IOS)a.blur()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)imeLeave();else imeLog("show")});
+window.addEventListener("pagehide",()=>{const a=document.activeElement;if(IOS&&a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur()});
 document.addEventListener("input",e=>{if(e.isComposing||imeEl||!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const d=e.data||"",ty=e.inputType||"";
   if(ty==="insertText"&&/^[a-z]$/i.test(d)){imeRaw++;imeDel=0;imeLog("r");if(IOS&&imeOK&&imeRaw===6&&!imeLost){imeLost=true;imeReport("lost?")}}
-  else if(ty==="deleteContentBackward"){imeLog("d");if(imeLost&&imeRaw>=4&&++imeDel===4)imeReport("lost+del")}
+  else if(ty==="deleteContentBackward"){imeLog("d");if(imeLost&&imeRaw>=4&&++imeDel===4)imeReport("lost+del");
+    if(IOS&&imeLT&&Date.now()-imeLT<8000&&++imeLD===2){imeLT=0;imeBlankHit()}}
   else if(/[\u3400-\u9fff]/.test(d)){imeRaw=0;imeLog("zh")}else{imeRaw=0;imeLog("i")}},true);
 $("q").addEventListener("compositionstart",()=>{qComp=true});
 $("q").addEventListener("compositionend",e=>{qComp=false;e.target.dispatchEvent(new Event("input",{bubbles:true}))});
@@ -3580,7 +3594,8 @@ if($("sugg")){
   $("sugg").addEventListener("click",e=>{const t=e.target.closest("[data-sq]"),p=e.target.closest("[data-sp]");
     if(t){const v=t.dataset.sq;suggHide();qSet(v);doSearch(v.toLowerCase());$("q").blur();}
     else if(p){suggHide();$("q").blur();openZoom(+p.dataset.sp);}});}
-function doSearch(v){if(v===q&&v)return;q=v;renderZones();render();
+function doSearch(v){if(/^(typing|打字测试)$/i.test(String(v).trim())){location.href="typing.html";return}   /* 店里查输入法用：在图标 App 里没有地址栏，从搜索框进测试页 */
+  if(v===q&&v)return;q=v;renderZones();render();
   if(/^(火锅|打边炉|涮锅|涮火锅|hot ?pot|hotpot|steamboat)$/i.test(q)&&liveZones.some(z=>z.id==="hotpotz")){const g=$("grid");g.insertAdjacentHTML("afterbegin",`<div class="hpgo"><button type="button" data-gozone="hotpotz">🍲 ${B("进入火锅专区 · 锅底、丸子、肉卷、蔬菜一次买齐","Go to the Hot pot section")} ›</button></div>`);}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-gozone]");if(!b)return;const g=b.dataset.gozone;if(liveZones.some(z=>z.id===g)){zone=g;expanded=g;cat="all";q="";qSet("");renderZones();render();scrollTo({top:$("grid").getBoundingClientRect().top+scrollY-120,behavior:"smooth"});}});
 const isAlc=p=>p.c==="alcohol"||!!p.age18;

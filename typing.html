@@ -13,47 +13,52 @@ main{max-width:620px;margin:0 auto}
 h1{font-size:22px;margin:4px 0 2px;color:var(--green)}
 h2{font-size:18px;margin:0 0 6px}
 p{margin:6px 0}
+ol{margin:6px 0;padding-left:22px}
 .sub{color:var(--muted);font-size:14.5px}
 section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
 textarea,input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 textarea{min-height:92px;resize:vertical}
 .st{margin-top:8px;padding:9px 11px;border-radius:10px;background:#f1efe6;font-weight:600}
 .st.ok{background:#e4f1e8;color:var(--green)}.st.bad{background:#fbe9e7;color:var(--red)}
-button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;padding:11px 14px;cursor:pointer}
+.mode{font-size:19px;font-weight:700;color:var(--green)}
+.mode.app{color:#8a5a00}
+button,a.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#fff;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block}
 button.red{background:var(--red);border-color:var(--red)}
-button.line{background:#fff;color:var(--green)}
+button.line,a.btn.line{background:#fff;color:var(--green)}
+button.on{background:var(--green);color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .env{font-size:14.5px;color:var(--muted);word-break:break-all}
 .log{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
 #out{width:100%;min-height:120px;font:12px/1.5 ui-monospace,Menlo,monospace;margin-top:8px}
+details summary{font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
 <h1>打字测试</h1>
-<p class="sub">给店里同事用：查「拼音打着打着就不出候选字」是手机的问题，还是我们页面的问题。大约 2 分钟。请用手机自带的<b>拼音键盘</b>来做。</p>
+<p class="sub">给店里同事用：查「拼音打着打着，键盘上面那一条候选字不出来了」是哪里的问题。请用手机自带的<b>拼音键盘</b>。</p>
 
 <section>
-<h2>这台手机</h2>
+<h2>这台手机，现在是这样打开的</h2>
+<p class="mode" id="mode"></p>
 <p class="env" id="env"></p>
+<p class="sub" id="modetip"></p>
 </section>
 
 <section>
 <h2>第一步 · 普通输入框</h2>
-<p>在下面的框里用拼音打 <b>6 个词</b>，每个词都要选字。比如：售罄、冬瓜、老干妈、到货、饺子、谢谢。</p>
-<p class="sub">这个框页面完全不去碰它。如果在这里也是打到第三次左右就不出候选字，问题就在手机本身。</p>
+<p>在下面的框里用拼音打几个词，每个词都选字。比如：售罄、冬瓜、老干妈、到货、饺子、谢谢。</p>
+<p class="sub">这个框，页面完全不去碰它。<b>最有用的做法：等官网 / 协作台 / 价签站又不出候选字的时候，先别关，马上到这一页来打。</b></p>
 <textarea id="a" placeholder="在这里打字"></textarea>
 <div class="st" id="sa">还没开始</div>
+<p style="margin-top:10px"><b>你看到的是哪一种？点一下：</b></p>
+<div class="row"><button type="button" class="line" id="ay">候选字正常出来</button><button type="button" class="line" id="an">这里也不出候选字</button></div>
 </section>
 
 <section>
-<h2>第二步 · 故意重现一次（可以不做）</h2>
-<p>① 在下面的框里打拼音 <b>shou</b>，<b>先不要选字</b>。<br>② 直接点红色按钮。<br>③ 再在这个框里用拼音打一个词，看还出不出候选字，然后点下面对应的按钮。</p>
-<p class="sub">红色按钮做的事，就是以前协作台、价签站、官网会做的事：字还没选完，页面就把输入框清空。做完这一步，这个页面的输入法可能会坏，把页面关掉重开就好。</p>
-<input type="text" id="b" placeholder="在这里打 shou，不要选字" autocomplete="off">
-<div class="row"><button type="button" class="red" id="bad">字没选完就清空</button></div>
-<div class="st" id="sb">还没做</div>
-<div class="row"><button type="button" class="line" id="by">还能出候选字</button><button type="button" class="line" id="bn">只出字母 / 打不出字了</button></div>
+<h2>第二步 · 换一种打开方式，再做一次第一步</h2>
+<p id="swap"></p>
+<p class="sub">两种方式各做一次，就能分清：是「桌面图标」这种打开方式的毛病，还是页面的毛病。</p>
 </section>
 
 <section>
@@ -63,6 +68,30 @@ button.line{background:#fff;color:var(--green)}
 <textarea id="out" readonly></textarea>
 <div id="logs"></div>
 </section>
+
+<section>
+<h2>如果是「桌面图标里坏、Safari 里好」：重新加一次图标</h2>
+<p>图标还留在桌面上，只是点开以后走 Safari。</p>
+<ol>
+<li>长按桌面上原来的图标 → 删除。</li>
+<li>用 <b>Safari</b> 打开那个页面（官网、协作台、价签站，各做一次）。</li>
+<li>点「分享」（方框加向上箭头）→「添加到主屏幕」。</li>
+<li>里面有一个开关，写着「作为网页 App 打开」（英文系统是 Open as Web App）。<b>把它关掉</b>，再点「添加」。</li>
+</ol>
+<p class="sub">注意：Safari 和图标 App 的资料是分开存的。官网的积分卡、购物车要在 Safari 里重新加一次；协作台、价签站可能要重新登录一次。手机推送通知只有图标 App 才收得到。</p>
+</section>
+
+<section>
+<details>
+<summary>另一种情况（选做）：字没选完，页面就把输入框清空</summary>
+<p>① 在下面的框里打拼音 <b>shou</b>，<b>先不要选字</b>。<br>② 直接点红色按钮。<br>③ 再在这个框里用拼音打一个词，看还出不出候选字，然后点下面对应的按钮。</p>
+<p class="sub">红色按钮做的事，就是 01/01/2027 以前协作台、价签站、官网会做的事，现在三个页面都不这样做了。做完这一步，这个页面的输入法可能会坏，关掉重开就好。</p>
+<input type="text" id="b" placeholder="在这里打 shou，不要选字" autocomplete="off">
+<div class="row"><button type="button" class="red" id="bad">字没选完就清空</button></div>
+<div class="st" id="sb">还没做</div>
+<div class="row"><button type="button" class="line" id="by">还能出候选字</button><button type="button" class="line" id="bn">只出字母 / 打不出字了</button></div>
+</details>
+</section>
 </main>
 
 <script>
@@ -71,15 +100,25 @@ button.line{background:#fff;color:var(--green)}
 var $=function(id){return document.getElementById(id)};
 var ua=navigator.userAgent,app=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 var ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-var ver=(ua.match(/OS (\d+[_\d]*) like Mac/)||[])[1],saf=(ua.match(/Version\/([\d.]+)/)||[])[1];
-$("env").textContent=(ios?"苹果手机 / 平板":"不是苹果手机")+" · 打开方式："+(app?"桌面图标（App）":"浏览器")+(ver?" · 系统标记 "+ver.replace(/_/g,"."):"")+(saf?" · Safari "+saf:"");
+var saf=(ua.match(/Version\/([\d.]+)/)||[])[1];
+$("mode").textContent=app?"桌面图标（App 模式）":"浏览器（Safari 等）";if(app)$("mode").className="mode app";
+$("env").textContent=(ios?"苹果手机 / 平板":"不是苹果手机")+(saf?" · 系统版本约 iOS "+saf:"");
+$("modetip").textContent=app?"现在是从桌面图标打开的。已知 iOS 27 在这种方式下，候选字那一条有时会不见，要把 App 完全关掉重开才恢复。":"现在是在浏览器里打开的。";
+$("swap").innerHTML=app
+  ?"现在是<b>桌面图标</b>。请再打开 <b>Safari</b>（蓝色指南针），在地址栏输入 <b>dongdong.co.uk/typing.html</b>，同样打几个词。"
+  :"现在是<b>浏览器</b>。请再从桌面上的<b>東東图标</b>进官网，在搜索框里打 <b>typing</b> 再点键盘上的搜索，就会进到这一页，同样打几个词。";
 
-/* 每个框各记各的：选字成功几次、有没有「只出字母」 */
+/* 每个框各记各的：选到中文几次、有没有「字母直接上屏」（多半是候选字没出来） */
 function watch(el,on){
-  var s={ok:0,raw:0,lostAt:0,comp:false,trail:[]},t0=Date.now();
-  function log(k){s.trail.push((Math.round((Date.now()-t0)/100)/10)+k);if(s.trail.length>60)s.trail.shift()}
-  el.addEventListener("compositionstart",function(){s.comp=true;s.raw=0;log("cs");on(s)});
-  el.addEventListener("compositionend",function(e){s.comp=false;if(/[\u3400-\u9fff]/.test(e.data||""))s.ok++;log("ce");on(s)});
+  var s={ok:0,bad:0,raw:0,lostAt:0,badAt:0,comp:false,max:0,len:0,trail:[]},t0=Date.now();
+  function log(k){s.trail.push((Math.round((Date.now()-t0)/100)/10)+k);if(s.trail.length>80)s.trail.shift()}
+  el.addEventListener("compositionstart",function(){s.comp=true;s.raw=0;s.max=0;s.len=el.value.length;log("cs");on(s)});
+  el.addEventListener("compositionupdate",function(e){var n=(e.data||"").length;if(n>s.max)s.max=n});
+  el.addEventListener("compositionend",function(e){s.comp=false;var d=e.data;
+    if(!d){var n=el.value.length-s.len;d=n>0?el.value.slice(-n):""}
+    var k=!d?"0":/[\u3400-\u9fff]/.test(d)?"Z":/^[a-z' ]+$/i.test(d)?"L":"O";
+    if(k==="Z")s.ok++;else if(k==="L"&&d.length>1){s.bad++;if(!s.badAt)s.badAt=s.ok+1}
+    log("ce"+k+(k==="0"?"":d.length)+"/"+s.max);on(s)});
   el.addEventListener("input",function(e){
     if(e.isComposing||s.comp)return;var d=e.data||"";
     if(e.inputType==="insertText"&&/^[a-z]$/i.test(d)){s.raw++;log("r");if(s.raw===4&&!s.lostAt)s.lostAt=s.ok+1}
@@ -87,13 +126,18 @@ function watch(el,on){
     else{log(e.inputType==="deleteContentBackward"?"d":"i")}
     on(s)});
   el.addEventListener("focus",function(){log("in")});el.addEventListener("blur",function(){log("out")});
+  document.addEventListener("visibilitychange",function(){log(document.hidden?"hide":"show")});
   return s}
 
+var seen="没点";
 var A=watch($("a"),function(s){var e=$("sa");
-  if(s.lostAt){e.className="st bad";e.textContent="⚠ 第 "+s.lostAt+" 次只出字母、没出候选字（之前成功 "+s.ok+" 次）"}
-  else if(s.ok>=6){e.className="st ok";e.textContent="✓ 已经成功选字 "+s.ok+" 次，这个普通输入框没问题"}
-  else{e.className="st";e.textContent="已成功选字 "+s.ok+" 次"+(s.comp?"（正在选字…）":"")+"，打满 6 次"}
+  if(s.lostAt){e.className="st bad";e.textContent="⚠ 第 "+s.lostAt+" 次只出字母、没进入选字（之前选到中文 "+s.ok+" 次）"}
+  else if(s.bad){e.className="st bad";e.textContent="⚠ 有 "+s.bad+" 次是字母直接上屏、没选到中文（第一次出现在第 "+s.badAt+" 个词）。如果是候选字没出来，请点下面「这里也不出候选字」"}
+  else if(s.ok>=6){e.className="st ok";e.textContent="✓ 已经选到中文 "+s.ok+" 次，这个普通输入框现在没问题"}
+  else{e.className="st";e.textContent="已选到中文 "+s.ok+" 次"+(s.comp?"（正在选字…）":"")}
   out()});
+function pick(y){seen=y?"人工回答：候选字正常":"人工回答：这里也不出候选字";$("ay").className=y?"line on":"line";$("an").className=y?"line":"line on";out()}
+$("ay").addEventListener("click",function(){pick(true)});$("an").addEventListener("click",function(){pick(false)});
 
 var armed=false,res2="没做";
 var Bs=watch($("b"),function(s){
@@ -110,18 +154,18 @@ $("bad").addEventListener("click",function(){
 $("by").addEventListener("click",function(){res2=(armed?"":"（没点红色按钮）")+"人工回答：还能出候选字";$("sb").className="st ok";$("sb").textContent="记下了：还能出候选字。";out()});
 $("bn").addEventListener("click",function(){res2=(armed?"":"（没点红色按钮）")+"人工回答：只出字母 / 打不出字";$("sb").className="st bad";$("sb").textContent="记下了：只出字母 / 打不出字。把这个页面关掉重开就恢复。";out()});
 
-/* 官网自己记下的「输入法出问题」记录（只记动作，不记打的内容） */
+/* 官网自己记下的记录（只记动作，不记打的内容） */
 var L=[];try{L=JSON.parse(localStorage.getItem("dd-ime-log")||"[]")||[]}catch(e){}
 function two(n){return n<10?"0"+n:""+n}
 function when(ts){var d=new Date(ts);return two(d.getDate())+"/"+two(d.getMonth()+1)+" "+two(d.getHours())+":"+two(d.getMinutes())}
-(function(){var box=$("logs");if(!L.length){box.innerHTML='<p class="sub">官网这边还没有记到「只出字母」的情况。</p>';return}
-  var h='<p class="sub">官网记到的 '+L.length+' 次：</p>';L.forEach(function(x){h+='<div class="log">'+when(x.ts)+" · "+(x.app?"桌面图标":"浏览器")+" · 之前选字成功 "+x.ok+" 次 · "+x.why+"<br>"+String(x.trail||"").replace(/[<>&]/g,"")+"</div>"});box.innerHTML=h})();
+(function(){var box=$("logs");if(!L.length){box.innerHTML='<p class="sub">官网这边还没有记到输入法出问题的情况。</p>';return}
+  var h='<p class="sub">官网记到的 '+L.length+' 条：</p>';L.forEach(function(x){h+='<div class="log">'+when(x.ts)+" · "+(x.app?"桌面图标":"浏览器")+" · 选到中文 "+x.ok+" 次"+(x.bad?" · 字母上屏 "+x.bad+" 次":"")+" · "+String(x.why).replace(/[<>&]/g,"")+"<br>"+String(x.trail||"").replace(/[<>&]/g,"")+"</div>"});box.innerHTML=h})();
 
 function out(){
-  var t=["打字测试 "+when(Date.now()),(ios?"苹果":"非苹果")+" · "+(app?"桌面图标":"浏览器")+(ver?" · 系统标记 "+ver:"")+(saf?" · Safari "+saf:""),"UA: "+ua,
-    "第一步：成功 "+A.ok+" 次"+(A.lostAt?"，第 "+A.lostAt+" 次只出字母":"，没出现只出字母"),"  "+A.trail.join(" "),
-    "第二步："+res2,"  "+Bs.trail.join(" "),"官网记录 "+L.length+" 条"];
-  L.forEach(function(x){t.push("  "+when(x.ts)+" "+(x.app?"app":"web")+" ok="+x.ok+" "+x.why+" | "+x.trail)});
+  var t=["打字测试 "+when(Date.now()),(ios?"苹果":"非苹果")+" · "+(app?"桌面图标":"浏览器")+(saf?" · iOS "+saf:""),"UA: "+ua,
+    "第一步：选到中文 "+A.ok+" 次，字母上屏 "+A.bad+" 次"+(A.lostAt?"，第 "+A.lostAt+" 次只出字母":"")+" · "+seen,"  "+A.trail.join(" "),
+    "选做："+res2,"  "+Bs.trail.join(" "),"官网记录 "+L.length+" 条"];
+  L.forEach(function(x){t.push("  "+when(x.ts)+" "+(x.app?"app":"web")+" ok="+x.ok+" bad="+(x.bad||0)+" "+x.why+" | "+x.trail)});
   $("out").value=t.join("\n")}
 out();
 $("copy").addEventListener("click",function(){var b=$("copy"),t=$("out").value;
