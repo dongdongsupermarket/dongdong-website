@@ -46,6 +46,11 @@ html.nd .pv-srow{display:flex;gap:8px;align-items:stretch;margin:10px 0 2px;posi
 html.nd .pv-card{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--gold);border-radius:12px;background:var(--surface);color:var(--green);font-weight:700;font-size:14px;line-height:1.15;text-decoration:none;white-space:nowrap}
 html.nd .pv-card .st{font-size:17px}html.nd .pv-card .tx{display:flex;flex-direction:column}
 html[data-lang="both"].nd .pv-card .le{font-size:11px;font-weight:500;opacity:.8}
+html[data-lang="en"].nd .pv-card .le .w2{display:block}html[data-lang="both"].nd .pv-card .le .w2{display:none}
+@media(max-width:350px){html.nd .pv-card{padding:0 8px;gap:4px}}
+html.nd #q{text-overflow:ellipsis}
+@media(max-width:380px){html[data-lang="both"].nd #q::placeholder{font-size:13px}}
+@media(max-width:350px){html[data-lang="both"].nd .nd-dl button{white-space:normal;flex-wrap:wrap;line-height:1.2;row-gap:0}}
 html.nd .pv-tabs .search input{padding:10px 14px;font-size:16px}
 html.nd .pv-recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:13px}
 html.nd .pv-recent[hidden]{display:none}
@@ -5507,7 +5512,7 @@ if(ON){if(document.readyState==="loading")document.addEventListener("DOMContentL
    document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);lang(false)}});}
   const tabs=document.createElement("div");tabs.className="pv-tabs";tabs.innerHTML='<div class="wrap"></div>';/* 01/01/2027 店主：客人到店结账要出示积分卡，原来要翻到页面最底下才找到。搜索框右边加一个固定的「⭐ 积分卡」，往下翻也一直在 */
   const srow=document.createElement("div");srow.className="pv-srow";srow.appendChild(document.querySelector("label.search"));
-  const mc=document.createElement("a");mc.className="pv-card";mc.href="member.html";mc.setAttribute("aria-label","会员积分卡 Rewards Card");mc.innerHTML='<span class="st" aria-hidden="true">⭐</span><span class="tx"><span class="lz">积分卡</span><span class="le">Card</span></span>';srow.appendChild(mc);
+  const mc=document.createElement("a");mc.className="pv-card";mc.href="member.html";mc.setAttribute("aria-label","会员积分卡 Rewards Card");mc.innerHTML='<span class="st" aria-hidden="true">⭐</span><span class="tx"><span class="lz">积分卡</span><span class="le">Rewards <span class="w2">Card</span></span></span>';srow.appendChild(mc);
   tabs.firstChild.appendChild(srow);tabs.firstChild.appendChild(document.getElementById("zones"));header.after(tabs);
   /* 分区栏两边的箭头：还能往左/往右滑的时候才出现 */
   {const zs=document.getElementById("zones"),zw=document.createElement("div");zw.className="pv-zw";zs.before(zw);zw.appendChild(zs);
